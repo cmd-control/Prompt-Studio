@@ -89,7 +89,7 @@ export function SettingsView({
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-[14.5px] font-medium text-primary">
-                Server AI Integration
+                Gemini Provider Status
               </h2>
               <p className="mt-0.5 text-[13px] text-secondary">
                 API credentials are stored server-side in environment variables.
@@ -98,16 +98,20 @@ export function SettingsView({
             <span
               className="text-[13px] font-medium"
               style={{
-                color: apiConfig?.configured
+                color: settings.demoMode
+                  ? "var(--label-secondary)"
+                  : apiConfig?.configured
                   ? "var(--success-color)"
                   : "var(--label-secondary)",
               }}
             >
-              {apiConfig === null
+              {settings.demoMode
+                ? "Demonstration or fallback mode"
+                : apiConfig === null
                 ? "Checking…"
                 : apiConfig.configured
-                ? "Configured"
-                : "Not configured"}
+                ? "Gemini configured"
+                : "Gemini not configured"}
             </span>
           </div>
 
@@ -132,7 +136,8 @@ export function SettingsView({
               <p>
                 Copy <code className="font-mono text-[12px]">.env.example</code> to{" "}
                 <code className="font-mono text-[12px]">.env.local</code>, add your{" "}
-                <code className="font-mono text-[12px]">AI_API_KEY</code>, and restart the
+                <code className="font-mono text-[12px]">GEMINI_API_KEY</code> and{" "}
+                <code className="font-mono text-[12px]">GEMINI_MODEL</code>, and restart the
                 server.
               </p>
             </div>

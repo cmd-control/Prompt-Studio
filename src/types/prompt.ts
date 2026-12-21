@@ -36,11 +36,15 @@ export type GenerateResponseBody =
       status: "needs_clarification";
       questions: string[];
       isDemo?: boolean;
+      fallbackUsed?: boolean;
+      fallbackReason?: string;
     }
   | {
-      status: "complete";
+      status: "generated";
       prompt: string;
       isDemo?: boolean;
+      fallbackUsed?: boolean;
+      fallbackReason?: string;
     };
 
 export interface ApiConfigStatus {

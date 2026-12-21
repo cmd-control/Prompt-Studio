@@ -4,7 +4,6 @@ function detectClarificationQuestions(input: string): string[] {
   const normalized = input.trim().toLowerCase();
   const wordCount = normalized.split(/\s+/).filter(Boolean).length;
 
-  // If the user already wrote a detailed request, don't ask questions
   if (wordCount >= 22) {
     return [];
   }
@@ -142,7 +141,7 @@ export function generateDemoResponse(params: {
   ].join("\n");
 
   return {
-    status: "complete",
+    status: "generated",
     prompt,
     isDemo: true,
   };

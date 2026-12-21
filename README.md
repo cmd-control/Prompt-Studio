@@ -17,7 +17,7 @@ Prompt Studio is a personal web application inspired by Apple’s Human Interfac
 
 - **Framework**: Next.js (App Router) + TypeScript
 - **Styling**: Tailwind CSS v4
-- **AI Integration**: Server-side OpenAI-compatible Chat Completions API (`src/app/api/generate/route.ts`)
+- **AI Integration**: Server-side Google Gemini Developer API (`@google/genai`) with rule-based RISEN fallback (`src/app/api/generate/route.ts`)
 - **Persistence**: Browser `localStorage` for history and preferences
 
 ## Environment Variables
@@ -29,14 +29,13 @@ cp .env.example .env.local
 ```
 
 ```env
-AI_API_KEY=your_api_key_here
-AI_MODEL=gpt-4o-mini
-AI_BASE_URL=https://api.openai.com/v1
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
-Works with OpenAI or any OpenAI-compatible provider (OpenRouter, Groq, Together, local Ollama, etc.) by setting `AI_BASE_URL` and `AI_MODEL`. `OPENAI_API_KEY`, `OPENAI_MODEL`, and `OPENAI_BASE_URL` are also supported as fallbacks.
+Get a free-tier key from Google AI Studio (`https://aistudio.google.com/`). Keep `GEMINI_API_KEY` only in `.env.local` (which is gitignored) and never expose it to the browser.
 
-If no API key is configured, the app displays a setup notice and lets you enable **Demonstration Mode** in Settings.
+If no API key is configured or Gemini is unavailable, Prompt Studio uses the local rule-based RISEN fallback and clearly indicates when fallback mode was used.
 
 ## Local Development
 
@@ -68,5 +67,5 @@ Prompt Studio is ready to deploy on **Vercel** or any Node.js hosting platform:
 
 1. Push the repository to GitHub.
 2. Import the project in Vercel (or your preferred host).
-3. Add `AI_API_KEY`, `AI_MODEL`, and `AI_BASE_URL` in your hosting provider’s environment variable settings.
+3. Add `GEMINI_API_KEY` and `GEMINI_MODEL` in your hosting provider’s environment variable settings.
 4. Deploy using the default Next.js build command (`npm run build`).

@@ -49,6 +49,7 @@ export function PromptStudioApp() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
+  const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const frameId = requestAnimationFrame(() => {
@@ -63,7 +64,7 @@ export function PromptStudioApp() {
         if (data) setApiConfig(data);
       })
       .catch(() => {
-        setApiConfig({ configured: false, model: "gpt-4o-mini", provider: "OpenAI-compatible" });
+        setApiConfig({ configured: false, model: "gemini-3.5-flash-lite", provider: "Google Gemini" });
       });
 
     return () => cancelAnimationFrame(frameId);
@@ -117,6 +118,7 @@ export function PromptStudioApp() {
     setIsGenerating(true);
     setError(null);
     setErrorCode(null);
+    setFallbackNotice(null);
 
     try {
       const response = await fetch("/api/generate", {
@@ -143,6 +145,10 @@ export function PromptStudioApp() {
       }
 
       const result = data as GenerateResponseBody;
+      if (result.fallbackUsed && result.fallbackReason) {
+        setFallbackNotice(`${result.fallbackReason} Using local RISEN fallback.`);
+      }
+
       if (result.status === "needs_clarification") {
         setPendingQuestions(result.questions);
         return;
@@ -165,6 +171,7 @@ export function PromptStudioApp() {
     setClarifications([]);
     setError(null);
     setErrorCode(null);
+    setFallbackNotice(null);
     setActiveSavedId(null);
   };
 
@@ -280,6 +287,7 @@ export function PromptStudioApp() {
                 isGenerating={isGenerating}
                 error={error}
                 errorCode={errorCode}
+                fallbackNotice={fallbackNotice}
                 apiConfig={apiConfig}
                 demoMode={settings.demoMode}
                 isSaved={activeSavedId !== null}

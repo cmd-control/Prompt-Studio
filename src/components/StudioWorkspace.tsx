@@ -14,6 +14,7 @@ interface StudioWorkspaceProps {
   isGenerating: boolean;
   error: string | null;
   errorCode: string | null;
+  fallbackNotice: string | null;
   apiConfig: ApiConfigStatus | null;
   demoMode: boolean;
   isSaved: boolean;
@@ -39,6 +40,7 @@ export function StudioWorkspace({
   isGenerating,
   error,
   errorCode,
+  fallbackNotice,
   apiConfig,
   demoMode,
   isSaved,
@@ -144,7 +146,7 @@ export function StudioWorkspace({
           style={{ borderColor: "var(--hairline-separator)" }}
         >
           <span className="text-[13px] text-secondary">
-            API key not configured. Add one in Settings or preview with Demonstration Mode.
+            Gemini API key not configured. Add it in Settings or preview with Demonstration Mode.
           </span>
           <div className="flex items-center gap-2 shrink-0">
             <button
@@ -162,6 +164,17 @@ export function StudioWorkspace({
               Settings
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Fallback notice */}
+      {fallbackNotice && !error && (
+        <div
+          role="status"
+          className="rounded-[10px] border px-3.5 py-2 text-[13px] text-secondary bg-editor"
+          style={{ borderColor: "var(--hairline-separator)" }}
+        >
+          {fallbackNotice}
         </div>
       )}
 

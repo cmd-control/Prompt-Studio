@@ -70,12 +70,12 @@ describe("RISEN prompt generation", () => {
       assert.deepEqual(clarif.questions, ["Q1?", "Q2?"]);
     }
 
-    const complete = parseAiResponse(
-      '{"status":"complete","prompt":"**Role**\\nAct as a designer."}'
+    const generated = parseAiResponse(
+      '{"status":"generated","prompt":"**Role**\\nAct as a designer."}'
     );
-    assert.equal(complete.status, "complete");
-    if (complete.status === "complete") {
-      assert.match(complete.prompt, /\*\*Role\*\*/);
+    assert.equal(generated.status, "generated");
+    if (generated.status === "generated") {
+      assert.match(generated.prompt, /\*\*Role\*\*/);
     }
   });
 
@@ -90,8 +90,8 @@ describe("RISEN prompt generation", () => {
       input: "Create a website for my gym.",
       skipClarifications: true,
     });
-    assert.equal(skipped.status, "complete");
-    if (skipped.status === "complete") {
+    assert.equal(skipped.status, "generated");
+    if (skipped.status === "generated") {
       assert.match(skipped.prompt, /\*\*Role\*\*/);
       assert.match(skipped.prompt, /\*\*Input\*\*/);
       assert.match(skipped.prompt, /\*\*Steps\*\*/);
