@@ -1,51 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #ffffff;
-  --bg-sidebar: #f5f5f7;
-  --bg-elevated: #f5f5f7;
-  --bg-hover: rgba(0, 0, 0, 0.04);
-  --bg-selected: rgba(0, 0, 0, 0.065);
-  --text-primary: #1d1d1f;
-  --text-secondary: #6e6e73;
-  --text-tertiary: #86868b;
-  --border-hairline: rgba(0, 0, 0, 0.08);
-  --border-strong: rgba(0, 0, 0, 0.14);
-  --accent: #0071e3;
+  --canvas-bg: #ffffff;
+  --sidebar-bg: #f5f5f7;
+  --elevated-surface: #f5f5f7;
+  --label-primary: #1d1d1f;
+  --label-secondary: #6e6e73;
+  --label-tertiary: #86868b;
+  --hairline-separator: rgba(0, 0, 0, 0.09);
+  --nav-selected-bg: rgba(0, 0, 0, 0.065);
+  --hover-bg: rgba(0, 0, 0, 0.04);
+  --accent-color: #0071e3;
   --accent-hover: #0077ed;
-  --danger: #d70015;
-  --success: #248a3d;
-  --focus-ring: rgba(0, 113, 227, 0.24);
+  --destructive-color: #d70015;
+  --success-color: #248a3d;
+  --focus-ring: rgba(0, 113, 227, 0.25);
 }
 
 html.dark {
-  --bg-canvas: #141416;
-  --bg-sidebar: #1c1c1e;
-  --bg-elevated: #1c1c1e;
-  --bg-hover: rgba(255, 255, 255, 0.06);
-  --bg-selected: rgba(255, 255, 255, 0.11);
-  --text-primary: #f5f5f7;
-  --text-secondary: #98989d;
-  --text-tertiary: #6e6e73;
-  --border-hairline: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --accent: #0a84ff;
+  --canvas-bg: #141416;
+  --sidebar-bg: #1c1c1e;
+  --elevated-surface: #1f1f22;
+  --label-primary: #f5f5f7;
+  --label-secondary: #98989d;
+  --label-tertiary: #6e6e73;
+  --hairline-separator: rgba(255, 255, 255, 0.1);
+  --nav-selected-bg: rgba(255, 255, 255, 0.11);
+  --hover-bg: rgba(255, 255, 255, 0.06);
+  --accent-color: #0a84ff;
   --accent-hover: #409cff;
-  --danger: #ff453a;
-  --success: #30d158;
-  --focus-ring: rgba(10, 132, 255, 0.3);
+  --destructive-color: #ff453a;
+  --success-color: #30d158;
+  --focus-ring: rgba(10, 132, 255, 0.32);
 }
 
 @theme inline {
-  --color-canvas: var(--bg-canvas);
-  --color-sidebar: var(--bg-sidebar);
-  --color-elevated: var(--bg-elevated);
-  --color-primary: var(--text-primary);
-  --color-secondary: var(--text-secondary);
-  --color-tertiary: var(--text-tertiary);
-  --color-accent: var(--accent);
+  --color-canvas: var(--canvas-bg);
+  --color-sidebar: var(--sidebar-bg);
+  --color-elevated: var(--elevated-surface);
+  --color-primary: var(--label-primary);
+  --color-secondary: var(--label-secondary);
+  --color-tertiary: var(--label-tertiary);
+  --color-accent: var(--accent-color);
   --color-accent-hover: var(--accent-hover);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
 }
 
@@ -56,8 +54,8 @@ html.dark {
 html,
 body {
   height: 100%;
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
+  background-color: var(--canvas-bg);
+  color: var(--label-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

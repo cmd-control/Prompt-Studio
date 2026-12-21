@@ -29,18 +29,18 @@ export function SettingsView({
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-[26px] md:text-[28px] font-semibold tracking-tight text-primary leading-tight">
+        <h1 className="text-[28px] md:text-[30px] font-semibold tracking-tight text-primary leading-tight">
           Settings
         </h1>
-        <p className="mt-1 text-[14.5px] text-secondary">
+        <p className="mt-1 text-[14px] text-secondary">
           Appearance, AI connection, and local storage.
         </p>
       </div>
 
       {/* Appearance */}
       <section
-        className="rounded-xl border bg-canvas overflow-hidden"
-        style={{ borderColor: "var(--border-hairline)" }}
+        className="rounded-lg border bg-canvas overflow-hidden"
+        style={{ borderColor: "var(--hairline-separator)" }}
       >
         <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -52,8 +52,8 @@ export function SettingsView({
           <div
             role="radiogroup"
             aria-label="Theme preference"
-            className="inline-flex rounded-lg p-0.5 bg-elevated border"
-            style={{ borderColor: "var(--border-hairline)" }}
+            className="inline-flex rounded-md p-0.5 bg-elevated border"
+            style={{ borderColor: "var(--hairline-separator)" }}
           >
             {THEME_OPTIONS.map((option) => {
               const selected = settings.theme === option.value;
@@ -66,9 +66,9 @@ export function SettingsView({
                   onClick={() =>
                     onUpdateSettings({ ...settings, theme: option.value })
                   }
-                  className={`apple-focus rounded-md px-3 py-1 text-[12.5px] font-medium transition-colors ${
+                  className={`apple-focus rounded px-3 py-1 text-[13px] font-medium transition-colors duration-150 ${
                     selected
-                      ? "bg-canvas text-primary shadow-xs"
+                      ? "bg-canvas text-primary"
                       : "text-secondary hover:text-primary"
                   }`}
                 >
@@ -82,10 +82,10 @@ export function SettingsView({
 
       {/* Server AI Integration */}
       <section
-        className="rounded-xl border bg-canvas overflow-hidden divide-y"
-        style={{ borderColor: "var(--border-hairline)" }}
+        className="rounded-lg border bg-canvas overflow-hidden divide-y"
+        style={{ borderColor: "var(--hairline-separator)" }}
       >
-        <div className="px-5 py-4 space-y-3" style={{ borderColor: "var(--border-hairline)" }}>
+        <div className="px-5 py-4 space-y-3" style={{ borderColor: "var(--hairline-separator)" }}>
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-[14.5px] font-medium text-primary">
@@ -98,7 +98,9 @@ export function SettingsView({
             <span
               className="text-[13px] font-medium"
               style={{
-                color: apiConfig?.configured ? "var(--success)" : "var(--text-secondary)",
+                color: apiConfig?.configured
+                  ? "var(--success-color)"
+                  : "var(--label-secondary)",
               }}
             >
               {apiConfig === null
@@ -123,8 +125,8 @@ export function SettingsView({
 
           {apiConfig && !apiConfig.configured && (
             <div
-              className="rounded-lg border px-3.5 py-3 text-[13px] text-secondary bg-elevated/60 space-y-1"
-              style={{ borderColor: "var(--border-hairline)" }}
+              className="rounded-md border px-3.5 py-3 text-[13px] text-secondary bg-elevated/60 space-y-1"
+              style={{ borderColor: "var(--hairline-separator)" }}
             >
               <p className="text-primary font-medium">Setup instructions</p>
               <p>
@@ -139,10 +141,10 @@ export function SettingsView({
 
         <div
           className="px-5 py-4 flex items-center justify-between gap-4"
-          style={{ borderColor: "var(--border-hairline)" }}
+          style={{ borderColor: "var(--hairline-separator)" }}
         >
           <div>
-            <h3 className="text-[14px] font-medium text-primary">
+            <h3 className="text-[14.5px] font-medium text-primary">
               Demonstration Mode
             </h3>
             <p className="mt-0.5 text-[13px] text-secondary">
@@ -157,12 +159,12 @@ export function SettingsView({
             onClick={() =>
               onUpdateSettings({ ...settings, demoMode: !settings.demoMode })
             }
-            className={`apple-focus relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
-              settings.demoMode ? "bg-accent" : "bg-[var(--border-strong)]"
+            className={`apple-focus relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-150 ${
+              settings.demoMode ? "bg-accent" : "bg-[var(--hairline-separator)]"
             }`}
           >
             <span
-              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform mt-0.5 ${
+              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform duration-150 mt-0.5 ${
                 settings.demoMode ? "translate-x-5.5" : "translate-x-0.5"
               }`}
             />
@@ -172,8 +174,8 @@ export function SettingsView({
 
       {/* Local Data */}
       <section
-        className="rounded-xl border bg-canvas overflow-hidden"
-        style={{ borderColor: "var(--border-hairline)" }}
+        className="rounded-lg border bg-canvas overflow-hidden"
+        style={{ borderColor: "var(--hairline-separator)" }}
       >
         <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -196,15 +198,15 @@ export function SettingsView({
                       onClearHistory();
                       setConfirmClear(false);
                     }}
-                    className="apple-focus rounded-lg px-3 py-1.5 text-[12.5px] font-medium text-white transition-opacity hover:opacity-90"
-                    style={{ backgroundColor: "var(--danger)" }}
+                    className="apple-focus rounded-md px-3 py-1.5 text-[13px] font-medium text-white transition-opacity hover:opacity-90"
+                    style={{ backgroundColor: "var(--destructive-color)" }}
                   >
                     Confirm Clear
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmClear(false)}
-                    className="apple-focus rounded-lg px-3 py-1.5 text-[12.5px] font-medium text-secondary hover:text-primary hover:bg-[var(--bg-hover)] transition-colors"
+                    className="apple-focus rounded-md px-3 py-1.5 text-[13px] font-medium text-secondary hover:text-primary hover:bg-[var(--hover-bg)] transition-colors duration-150"
                   >
                     Cancel
                   </button>
@@ -213,8 +215,8 @@ export function SettingsView({
                 <button
                   type="button"
                   onClick={() => setConfirmClear(true)}
-                  className="apple-focus rounded-lg px-3 py-1.5 text-[12.5px] font-medium hover:bg-[var(--bg-hover)] transition-colors"
-                  style={{ color: "var(--danger)" }}
+                  className="apple-focus rounded-md px-3 py-1.5 text-[13px] font-medium hover:bg-[var(--hover-bg)] transition-colors duration-150"
+                  style={{ color: "var(--destructive-color)" }}
                 >
                   Clear All History
                 </button>

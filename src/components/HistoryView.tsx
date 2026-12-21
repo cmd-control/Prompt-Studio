@@ -75,13 +75,13 @@ export function HistoryView({
     : "Saved prompts stored locally in your browser.";
 
   return (
-    <div className="space-y-5">
+    <div className="flex-1 flex flex-col gap-5">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-[26px] md:text-[28px] font-semibold tracking-tight text-primary leading-tight">
+          <h1 className="text-[28px] md:text-[30px] font-semibold tracking-tight text-primary leading-tight">
             {title}
           </h1>
-          <p className="mt-1 text-[14.5px] text-secondary">{subtitle}</p>
+          <p className="mt-1 text-[14px] text-secondary">{subtitle}</p>
         </div>
 
         <div className="w-full sm:w-64">
@@ -91,16 +91,16 @@ export function HistoryView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search"
-            className="apple-focus w-full rounded-lg border bg-elevated/50 px-3 py-1.5 text-[13.5px] text-primary placeholder:text-tertiary"
-            style={{ borderColor: "var(--border-hairline)" }}
+            className="apple-focus w-full rounded-md border bg-elevated/50 px-3 py-1.5 text-[13.5px] text-primary placeholder:text-tertiary"
+            style={{ borderColor: "var(--hairline-separator)" }}
           />
         </div>
       </div>
 
       {filtered.length === 0 ? (
         <div
-          className="rounded-xl border bg-canvas px-6 py-14 text-center"
-          style={{ borderColor: "var(--border-hairline)" }}
+          className="flex-1 min-h-[320px] rounded-lg border bg-canvas px-6 py-14 flex flex-col items-center justify-center text-center"
+          style={{ borderColor: "var(--hairline-separator)" }}
         >
           <p className="text-[15px] font-medium text-primary">
             {searchQuery.trim()
@@ -119,13 +119,13 @@ export function HistoryView({
         </div>
       ) : (
         <div
-          className="grid grid-cols-1 lg:grid-cols-12 rounded-xl border bg-canvas overflow-hidden divide-y lg:divide-y-0 lg:divide-x"
-          style={{ borderColor: "var(--border-hairline)" }}
+          className="flex-1 min-h-[420px] grid grid-cols-1 lg:grid-cols-12 rounded-lg border bg-canvas overflow-hidden divide-y lg:divide-y-0 lg:divide-x"
+          style={{ borderColor: "var(--hairline-separator)" }}
         >
           {/* Apple Notes-inspired list */}
           <div
-            className="lg:col-span-5 max-h-[420px] lg:max-h-[580px] overflow-y-auto divide-y"
-            style={{ borderColor: "var(--border-hairline)" }}
+            className="lg:col-span-5 max-h-[380px] lg:max-h-none overflow-y-auto divide-y"
+            style={{ borderColor: "var(--hairline-separator)" }}
           >
             {filtered.map((item) => {
               const isSelected = activeItem?.id === item.id;
@@ -141,12 +141,12 @@ export function HistoryView({
                       setSelectedId(item.id);
                     }
                   }}
-                  className={`apple-focus cursor-pointer px-4 py-3 transition-colors ${
+                  className={`apple-focus cursor-pointer px-4 py-3 transition-colors duration-150 ${
                     isSelected
-                      ? "bg-[var(--bg-selected)]"
-                      : "hover:bg-[var(--bg-hover)]"
+                      ? "bg-[var(--nav-selected-bg)]"
+                      : "hover:bg-[var(--hover-bg)]"
                   }`}
-                  style={{ borderColor: "var(--border-hairline)" }}
+                  style={{ borderColor: "var(--hairline-separator)" }}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-[13.5px] font-semibold text-primary line-clamp-1">
@@ -161,18 +161,18 @@ export function HistoryView({
                         e.stopPropagation();
                         onToggleFavorite(item.id);
                       }}
-                      className="apple-focus shrink-0 text-[13px] leading-none px-1 py-0.5 rounded hover:bg-[var(--bg-hover)] transition-colors"
+                      className="apple-focus shrink-0 text-[13px] leading-none px-1 py-0.5 rounded hover:bg-[var(--hover-bg)] transition-colors duration-150"
                       style={{
-                        color: item.isFavorite ? "var(--accent)" : "var(--text-tertiary)",
+                        color: item.isFavorite ? "var(--accent-color)" : "var(--label-tertiary)",
                       }}
                     >
                       {item.isFavorite ? "★" : "☆"}
                     </button>
                   </div>
-                  <p className="mt-1 text-[12.5px] text-secondary line-clamp-1">
+                  <p className="mt-1 text-[13px] text-secondary line-clamp-1">
                     {item.originalInput}
                   </p>
-                  <p className="mt-1 text-[11.5px] text-tertiary">
+                  <p className="mt-1 text-[12px] text-tertiary">
                     {formatShortDate(item.createdAt)}
                   </p>
                 </div>
@@ -184,12 +184,12 @@ export function HistoryView({
           {activeItem && (
             <div
               className="lg:col-span-7 flex flex-col justify-between"
-              style={{ borderColor: "var(--border-hairline)" }}
+              style={{ borderColor: "var(--hairline-separator)" }}
             >
-              <div>
+              <div className="flex-1 overflow-y-auto">
                 <div
                   className="px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-3"
-                  style={{ borderColor: "var(--border-hairline)" }}
+                  style={{ borderColor: "var(--hairline-separator)" }}
                 >
                   {editingId === activeItem.id ? (
                     <form
@@ -206,7 +206,7 @@ export function HistoryView({
                         onChange={(e) => setDraftTitle(e.target.value)}
                         onBlur={() => commitRename(activeItem.id)}
                         className="apple-focus flex-1 rounded-md border bg-canvas px-2.5 py-1 text-[14px] font-medium text-primary"
-                        style={{ borderColor: "var(--border-strong)" }}
+                        style={{ borderColor: "var(--hairline-separator)" }}
                       />
                     </form>
                   ) : (
@@ -224,14 +224,14 @@ export function HistoryView({
                     <button
                       type="button"
                       onClick={() => onOpenPrompt(activeItem)}
-                      className="apple-focus rounded-lg px-3 py-1.5 text-[12.5px] font-medium bg-accent text-white hover:bg-accent-hover active:scale-[0.98] transition-all"
+                      className="apple-focus rounded-md px-3 py-1.5 text-[13px] font-medium bg-accent text-white hover:bg-accent-hover active:scale-[0.98] transition-all duration-150"
                     >
                       Open in Studio
                     </button>
                     <button
                       type="button"
                       onClick={() => handleCopy(activeItem)}
-                      className="apple-focus rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-primary hover:bg-[var(--bg-hover)] transition-colors"
+                      className="apple-focus rounded-md px-2.5 py-1.5 text-[13px] font-medium text-primary hover:bg-[var(--hover-bg)] transition-colors duration-150"
                     >
                       {copiedId === activeItem.id ? "Copied" : "Copy"}
                     </button>
@@ -240,22 +240,22 @@ export function HistoryView({
 
                 <div className="p-5 space-y-5">
                   <div className="space-y-1.5">
-                    <div className="text-[12px] font-medium text-secondary">
+                    <div className="text-[13px] font-medium text-secondary">
                       Original Idea
                     </div>
-                    <p className="text-[14px] leading-relaxed text-primary whitespace-pre-wrap">
+                    <p className="text-[15px] leading-relaxed text-primary whitespace-pre-wrap">
                       {activeItem.originalInput}
                     </p>
                   </div>
 
                   <div
                     className="pt-4 border-t space-y-1.5"
-                    style={{ borderColor: "var(--border-hairline)" }}
+                    style={{ borderColor: "var(--hairline-separator)" }}
                   >
-                    <div className="text-[12px] font-medium text-secondary">
+                    <div className="text-[13px] font-medium text-secondary">
                       Generated Prompt
                     </div>
-                    <div className="text-[14px] leading-[1.65] text-primary whitespace-pre-wrap max-h-[320px] overflow-y-auto">
+                    <div className="text-[15px] leading-[1.6] text-primary whitespace-pre-wrap">
                       {activeItem.generatedPrompt}
                     </div>
                   </div>
@@ -263,21 +263,21 @@ export function HistoryView({
               </div>
 
               <div
-                className="px-5 py-2.5 border-t bg-elevated/35 flex items-center justify-between gap-2"
-                style={{ borderColor: "var(--border-hairline)" }}
+                className="px-5 h-12 shrink-0 border-t bg-elevated/35 flex items-center justify-between gap-2"
+                style={{ borderColor: "var(--hairline-separator)" }}
               >
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => onToggleFavorite(activeItem.id)}
-                    className="apple-focus rounded-md px-2.5 py-1 text-[12.5px] font-medium text-secondary hover:text-primary hover:bg-[var(--bg-hover)] transition-colors"
+                    className="apple-focus rounded-md px-2.5 py-1 text-[13px] font-medium text-secondary hover:text-primary hover:bg-[var(--hover-bg)] transition-colors duration-150"
                   >
                     {activeItem.isFavorite ? "Unfavorite" : "Favorite"}
                   </button>
                   <button
                     type="button"
                     onClick={() => startRename(activeItem)}
-                    className="apple-focus rounded-md px-2.5 py-1 text-[12.5px] font-medium text-secondary hover:text-primary hover:bg-[var(--bg-hover)] transition-colors"
+                    className="apple-focus rounded-md px-2.5 py-1 text-[13px] font-medium text-secondary hover:text-primary hover:bg-[var(--hover-bg)] transition-colors duration-150"
                   >
                     Rename
                   </button>
@@ -286,8 +286,8 @@ export function HistoryView({
                 <button
                   type="button"
                   onClick={() => onDeletePrompt(activeItem.id)}
-                  className="apple-focus rounded-md px-2.5 py-1 text-[12.5px] font-medium hover:bg-[var(--bg-hover)] transition-colors"
-                  style={{ color: "var(--danger)" }}
+                  className="apple-focus rounded-md px-2.5 py-1 text-[13px] font-medium hover:bg-[var(--hover-bg)] transition-colors duration-150"
+                  style={{ color: "var(--destructive-color)" }}
                 >
                   Delete
                 </button>

@@ -26,6 +26,13 @@ import type {
   SavedPrompt,
 } from "@/types/prompt";
 
+const VIEW_TITLES: Record<NavSection, string> = {
+  studio: "Prompt Studio",
+  history: "History",
+  favorites: "Favorites",
+  settings: "Settings",
+};
+
 export function PromptStudioApp() {
   const [activeSection, setActiveSection] = useState<NavSection>("studio");
   const [history, setHistory] = useState<SavedPrompt[]>([]);
@@ -43,7 +50,6 @@ export function PromptStudioApp() {
   const [error, setError] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
 
-  // Hydrate local storage and fetch server AI config status
   useEffect(() => {
     const frameId = requestAnimationFrame(() => {
       setHistory(loadHistory());
@@ -63,7 +69,6 @@ export function PromptStudioApp() {
     return () => cancelAnimationFrame(frameId);
   }, []);
 
-  // Apply light/dark theme to <html>
   useEffect(() => {
     if (!hydrated) return;
 
@@ -221,7 +226,7 @@ export function PromptStudioApp() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-canvas text-primary">
+    <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col md:flex-row bg-canvas text-primary">
       <Sidebar
         activeSection={activeSection}
         onSelect={setActiveSection}
@@ -229,68 +234,97 @@ export function PromptStudioApp() {
         favoritesCount={favoritesCount}
       />
 
-      <main className="flex-1 min-w-0 px-4 py-6 sm:px-8 md:py-8 lg:px-10">
-        <div className="mx-auto max-w-6xl">
-          {activeSection === "studio" && (
-            <StudioWorkspace
-              input={input}
-              onInputChange={(val) => {
-                setInput(val);
-                if (pendingQuestions.length > 0) setPendingQuestions([]);
-              }}
-              generatedPrompt={generatedPrompt}
-              onGeneratedPromptChange={setGeneratedPrompt}
-              clarifications={clarifications}
-              onClarificationsChange={setClarifications}
-              pendingQuestions={pendingQuestions}
-              isGenerating={isGenerating}
-              error={error}
-              errorCode={errorCode}
-              apiConfig={apiConfig}
-              demoMode={settings.demoMode}
-              isSaved={activeSavedId !== null}
-              onGenerate={handleGenerate}
-              onClearInput={handleClearInput}
-              onSave={handleSave}
-              onEnableDemoMode={() =>
-                updateSettings({ ...settings, demoMode: true })
-              }
-              onOpenSettings={() => setActiveSection("settings")}
-            />
-          )}
+      <div className="flex-1 min-w-0 flex flex-col md:h-full">
+        {/* Top toolbar integrated into the main content area */}
+        <header
+          className="hidden md:flex h-12 shrink-0 items-center justify-between px-8 border-b bg-canvas"
+          style={{ borderColor: "var(--hairline-separator)" }}
+        >
+          <div className="text-[13.5px] font-medium text-primary">
+            {VIEW_TITLES[activeSection]}
+          </div>
 
-          {activeSection === "history" && (
-            <HistoryView
-              items={history}
-              onOpenPrompt={handleOpenPrompt}
-              onToggleFavorite={handleToggleFavorite}
-              onRenamePrompt={handleRenamePrompt}
-              onDeletePrompt={handleDeletePrompt}
-            />
-          )}
+          <div className="text-[12.5px] text-secondary">
+            {settings.demoMode ? "Demonstration Mode" : ""}
+          </div>
 
-          {activeSection === "favorites" && (
-            <HistoryView
-              items={history}
-              favoritesOnly
-              onOpenPrompt={handleOpenPrompt}
-              onToggleFavorite={handleToggleFavorite}
-              onRenamePrompt={handleRenamePrompt}
-              onDeletePrompt={handleDeletePrompt}
-            />
-          )}
+          <div className="flex items-center justify-end min-w-[72px]">
+            {activeSection !== "settings" && (
+              <button
+                type="button"
+                onClick={() => setActiveSection("settings")}
+                className="apple-focus rounded-md px-2 py-1 text-[13px] text-secondary hover:text-primary hover:bg-[var(--hover-bg)] transition-colors duration-150"
+              >
+                Settings
+              </button>
+            )}
+          </div>
+        </header>
 
-          {activeSection === "settings" && (
-            <SettingsView
-              settings={settings}
-              onUpdateSettings={updateSettings}
-              apiConfig={apiConfig}
-              historyCount={history.length}
-              onClearHistory={handleClearHistory}
-            />
-          )}
-        </div>
-      </main>
+        {/* Scrollable main content region */}
+        <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 md:py-7">
+          <div className="mx-auto max-w-6xl h-full flex flex-col">
+            {activeSection === "studio" && (
+              <StudioWorkspace
+                input={input}
+                onInputChange={(val) => {
+                  setInput(val);
+                  if (pendingQuestions.length > 0) setPendingQuestions([]);
+                }}
+                generatedPrompt={generatedPrompt}
+                onGeneratedPromptChange={setGeneratedPrompt}
+                clarifications={clarifications}
+                onClarificationsChange={setClarifications}
+                pendingQuestions={pendingQuestions}
+                isGenerating={isGenerating}
+                error={error}
+                errorCode={errorCode}
+                apiConfig={apiConfig}
+                demoMode={settings.demoMode}
+                isSaved={activeSavedId !== null}
+                onGenerate={handleGenerate}
+                onClearInput={handleClearInput}
+                onSave={handleSave}
+                onEnableDemoMode={() =>
+                  updateSettings({ ...settings, demoMode: true })
+                }
+                onOpenSettings={() => setActiveSection("settings")}
+              />
+            )}
+
+            {activeSection === "history" && (
+              <HistoryView
+                items={history}
+                onOpenPrompt={handleOpenPrompt}
+                onToggleFavorite={handleToggleFavorite}
+                onRenamePrompt={handleRenamePrompt}
+                onDeletePrompt={handleDeletePrompt}
+              />
+            )}
+
+            {activeSection === "favorites" && (
+              <HistoryView
+                items={history}
+                favoritesOnly
+                onOpenPrompt={handleOpenPrompt}
+                onToggleFavorite={handleToggleFavorite}
+                onRenamePrompt={handleRenamePrompt}
+                onDeletePrompt={handleDeletePrompt}
+              />
+            )}
+
+            {activeSection === "settings" && (
+              <SettingsView
+                settings={settings}
+                onUpdateSettings={updateSettings}
+                apiConfig={apiConfig}
+                historyCount={history.length}
+                onClearHistory={handleClearHistory}
+              />
+            )}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
