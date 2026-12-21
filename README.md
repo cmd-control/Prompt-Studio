@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Prompt Studio
 
-## Getting Started
+Turn your rough ideas into clear, professional prompts.
 
-First, run the development server:
+Prompt Studio is a personal web application inspired by Apple’s Human Interface Guidelines. Paste vague thoughts, incomplete instructions, or a rough prompt, and generate a structured, ready-to-use prompt powered by the **RISEN** framework (**Role**, **Input**, **Steps**, **Expectation**, **Narrowing**).
+
+## Features
+
+- **Single Reliable Generation Flow**: Automatically applies the RISEN framework behind the scenes.
+- **Intelligent Clarification**: Asks up to 3 concise clarification questions when essential details are missing, with the option to answer or skip.
+- **Direct Editing & Output Actions**: Copy with confirmation, edit directly in the output panel, regenerate while preserving input and answers, save to history, or download as `.txt`.
+- **Apple Notes-Inspired History & Favorites**: Local browser storage with search, favorite toggling, inline renaming, and deletion.
+- **Light, Dark & System Themes**: Clean, restrained Apple-inspired UI with accessible contrast and reduced-motion support.
+- **Demonstration Mode**: Preview the full workflow locally even before configuring an AI API key.
+
+## Tech Stack
+
+- **Framework**: Next.js (App Router) + TypeScript
+- **Styling**: Tailwind CSS v4
+- **AI Integration**: Server-side OpenAI-compatible Chat Completions API (`src/app/api/generate/route.ts`)
+- **Persistence**: Browser `localStorage` for history and preferences
+
+## Environment Variables
+
+Copy `.env.example` to `.env.local` and configure your server-side AI credentials:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```env
+AI_API_KEY=your_api_key_here
+AI_MODEL=gpt-4o-mini
+AI_BASE_URL=https://api.openai.com/v1
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Works with OpenAI or any OpenAI-compatible provider (OpenRouter, Groq, Together, local Ollama, etc.) by setting `AI_BASE_URL` and `AI_MODEL`. `OPENAI_API_KEY`, `OPENAI_MODEL`, and `OPENAI_BASE_URL` are also supported as fallbacks.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+If no API key is configured, the app displays a setup notice and lets you enable **Demonstration Mode** in Settings.
 
-## Learn More
+## Local Development
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm install
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Testing
 
-## Deploy on Vercel
+Run the unit tests for RISEN prompt generation and saved history:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm test
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Production Build
+
+```bash
+npm run build
+npm start
+```
+
+## Deployment
+
+Prompt Studio is ready to deploy on **Vercel** or any Node.js hosting platform:
+
+1. Push the repository to GitHub.
+2. Import the project in Vercel (or your preferred host).
+3. Add `AI_API_KEY`, `AI_MODEL`, and `AI_BASE_URL` in your hosting provider’s environment variable settings.
+4. Deploy using the default Next.js build command (`npm run build`).

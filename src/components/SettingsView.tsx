@@ -1,0 +1,236 @@
+"use client";
+
+import { useState } from "react";
+import type { ApiConfigStatus, AppSettings, ThemePreference } from "@/types/prompt";
+
+interface SettingsViewProps {
+  settings: AppSettings;
+  onUpdateSettings: (next: AppSettings) => void;
+  apiConfig: ApiConfigStatus | null;
+  historyCount: number;
+  onClearHistory: () => void;
+}
+
+const THEME_OPTIONS: Array<{ value: ThemePreference; label: string }> = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+
+export function SettingsView({
+  settings,
+  onUpdateSettings,
+  apiConfig,
+  historyCount,
+  onClearHistory,
+}: SettingsViewProps) {
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  return (
+    <div className="max-w-2xl space-y-8">
+      <div>
+        <h1 className="text-[28px] font-semibold tracking-tight text-primary">
+          Settings
+        </h1>
+        <p className="mt-1 text-[15px] text-secondary">
+          Configure appearance, AI connection, and local storage.
+        </p>
+      </div>
+
+      {/* Appearance */}
+      <section
+        className="rounded-xl border bg-surface p-5"
+        style={{
+          borderColor: "var(--border-subtle)",
+          boxShadow: "var(--shadow-panel)",
+        }}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 className="text-[15px] font-medium text-primary">Appearance</h2>
+            <p className="mt-0.5 text-[13px] text-secondary">
+              Choose light, dark, or match your system appearance.
+            </p>
+          </div>
+          <div
+            role="radiogroup"
+            aria-label="Theme preference"
+            className="inline-flex rounded-lg p-1 bg-[var(--bg-surface-secondary)]"
+          >
+            {THEME_OPTIONS.map((option) => {
+              const selected = settings.theme === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() =>
+                    onUpdateSettings({ ...settings, theme: option.value })
+                  }
+                  className={`apple-focus rounded-md px-3 py-1.5 text-[13px] font-medium transition-all ${
+                    selected
+                      ? "bg-surface text-primary shadow-sm"
+                      : "text-secondary hover:text-primary"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* AI Connection */}
+      <section
+        className="rounded-xl border bg-surface p-5 space-y-4"
+        style={{
+          borderColor: "var(--border-subtle)",
+          boxShadow: "var(--shadow-panel)",
+        }}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-[15px] font-medium text-primary">
+              Server AI Integration
+            </h2>
+            <p className="mt-0.5 text-[13px] text-secondary">
+              API credentials stay on the server in environment variables.
+            </p>
+          </div>
+          <span
+            className="text-[13px] font-medium"
+            style={{
+              color: apiConfig?.configured ? "var(--success)" : "var(--text-secondary)",
+            }}
+          >
+            {apiConfig === null
+              ? "Checking…"
+              : apiConfig.configured
+              ? "Configured"
+              : "Not configured"}
+          </span>
+        </div>
+
+        {apiConfig && (
+          <div
+            className="rounded-lg px-3.5 py-2.5 text-[13px] bg-[var(--bg-surface-secondary)] text-secondary space-y-1"
+          >
+            <div>
+              Model: <span className="text-primary font-medium">{apiConfig.model}</span>
+            </div>
+            <div>
+              Provider host:{" "}
+              <span className="text-primary font-medium">{apiConfig.provider}</span>
+            </div>
+          </div>
+        )}
+
+        {apiConfig && !apiConfig.configured && (
+          <div
+            className="rounded-lg border px-3.5 py-3 text-[13px] text-secondary space-y-2"
+            style={{ borderColor: "var(--border-subtle)" }}
+          >
+            <p className="text-primary font-medium">Setup instructions</p>
+            <p>
+              Copy <code className="font-mono text-[12px]">.env.example</code> to{" "}
+              <code className="font-mono text-[12px]">.env.local</code>, add your{" "}
+              <code className="font-mono text-[12px]">AI_API_KEY</code>, and restart the
+              development server.
+            </p>
+          </div>
+        )}
+
+        <div
+          className="pt-3 border-t flex items-center justify-between gap-4"
+          style={{ borderColor: "var(--border-subtle)" }}
+        >
+          <div>
+            <h3 className="text-[14px] font-medium text-primary">
+              Demonstration Mode
+            </h3>
+            <p className="mt-0.5 text-[13px] text-secondary">
+              Preview prompt generation and clarification questions locally without an API key.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.demoMode}
+            aria-label="Toggle Demonstration Mode"
+            onClick={() =>
+              onUpdateSettings({ ...settings, demoMode: !settings.demoMode })
+            }
+            className={`apple-focus relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
+              settings.demoMode ? "bg-accent" : "bg-[var(--border-strong)]"
+            }`}
+          >
+            <span
+              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform mt-0.5 ${
+                settings.demoMode ? "translate-x-5.5" : "translate-x-0.5"
+              }`}
+            />
+          </button>
+        </div>
+      </section>
+
+      {/* Local Data */}
+      <section
+        className="rounded-xl border bg-surface p-5"
+        style={{
+          borderColor: "var(--border-subtle)",
+          boxShadow: "var(--shadow-panel)",
+        }}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 className="text-[15px] font-medium text-primary">
+              Saved Prompts
+            </h2>
+            <p className="mt-0.5 text-[13px] text-secondary">
+              {historyCount === 0
+                ? "No prompts saved in this browser."
+                : `${historyCount} saved ${historyCount === 1 ? "prompt" : "prompts"} stored locally in your browser.`}
+            </p>
+          </div>
+          {historyCount > 0 && (
+            <div className="flex items-center gap-2">
+              {confirmClear ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClearHistory();
+                      setConfirmClear(false);
+                    }}
+                    className="apple-focus rounded-lg px-3 py-1.5 text-[13px] font-medium text-white transition-opacity hover:opacity-90"
+                    style={{ backgroundColor: "var(--danger)" }}
+                  >
+                    Confirm Clear
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClear(false)}
+                    className="apple-focus rounded-lg px-3 py-1.5 text-[13px] font-medium text-secondary hover:text-primary hover:bg-[var(--bg-surface-secondary)] transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(true)}
+                  className="apple-focus rounded-lg px-3 py-1.5 text-[13px] font-medium hover:bg-[var(--bg-surface-secondary)] transition-colors"
+                  style={{ color: "var(--danger)" }}
+                >
+                  Clear All History
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
