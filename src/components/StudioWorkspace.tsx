@@ -125,13 +125,13 @@ export function StudioWorkspace({
   };
 
   return (
-    <div className="flex-1 flex flex-col gap-5">
-      {/* Main title */}
+    <div className="space-y-4">
+      {/* Compact heading */}
       <div>
-        <h1 className="text-[28px] md:text-[30px] font-semibold tracking-tight text-primary leading-tight">
+        <h1 className="text-[26px] font-semibold tracking-tight text-primary leading-snug">
           Prompt Studio
         </h1>
-        <p className="mt-1 text-[14px] text-secondary">
+        <p className="mt-0.5 text-[13px] text-secondary">
           Turn your rough ideas into clear, professional prompts.
         </p>
       </div>
@@ -140,7 +140,7 @@ export function StudioWorkspace({
       {showConfigNotice && !error && (
         <div
           role="status"
-          className="rounded-lg border px-3.5 py-2 flex flex-wrap items-center justify-between gap-3 bg-elevated/70"
+          className="rounded-[10px] border px-3.5 py-2 flex flex-wrap items-center justify-between gap-3 bg-editor"
           style={{ borderColor: "var(--hairline-separator)" }}
         >
           <span className="text-[13px] text-secondary">
@@ -169,7 +169,7 @@ export function StudioWorkspace({
       {error && (
         <div
           role="alert"
-          className="rounded-lg border px-3.5 py-2.5 text-[13px] flex flex-wrap items-center justify-between gap-2 bg-elevated/60"
+          className="rounded-[10px] border px-3.5 py-2.5 text-[13px] flex flex-wrap items-center justify-between gap-2 bg-editor"
           style={{ borderColor: "var(--destructive-color)" }}
         >
           <span style={{ color: "var(--destructive-color)" }}>{error}</span>
@@ -185,24 +185,24 @@ export function StudioWorkspace({
         </div>
       )}
 
-      {/* Unified two-pane editing workspace */}
+      {/* Restrained unified white editor surface (~520px height on desktop) */}
       <div
-        className="flex-1 min-h-[420px] grid grid-cols-1 lg:grid-cols-2 rounded-lg border bg-canvas overflow-hidden divide-y lg:divide-y-0 lg:divide-x"
+        className="grid grid-cols-1 lg:grid-cols-2 lg:h-[520px] rounded-[11px] border bg-editor overflow-hidden divide-y lg:divide-y-0 lg:divide-x"
         style={{ borderColor: "var(--hairline-separator)" }}
       >
         {/* Left pane — Your Idea */}
         <section
           aria-labelledby="your-idea-heading"
-          className="flex flex-col min-h-[300px] lg:min-h-0"
+          className="flex flex-col min-h-[280px] lg:min-h-0"
           style={{ borderColor: "var(--hairline-separator)" }}
         >
           <div
-            className="flex items-center justify-between px-5 h-11 shrink-0 border-b"
+            className="flex items-center justify-between px-5 h-10 shrink-0 border-b"
             style={{ borderColor: "var(--hairline-separator)" }}
           >
             <h2
               id="your-idea-heading"
-              className="text-[13.5px] font-medium text-primary"
+              className="text-[13px] font-medium text-secondary"
             >
               Your Idea
             </h2>
@@ -211,39 +211,39 @@ export function StudioWorkspace({
                 type="button"
                 onClick={onClearInput}
                 disabled={isGenerating}
-                className="apple-focus rounded-md px-2 py-0.5 text-[13px] text-secondary hover:text-primary hover:bg-[var(--hover-bg)] disabled:opacity-40 transition-colors duration-150"
+                className="apple-focus rounded-md px-2 py-0.5 text-[12.5px] text-secondary hover:text-primary hover:bg-[var(--hover-bg)] disabled:opacity-40 transition-colors duration-150"
               >
                 Clear
               </button>
             )}
           </div>
 
-          <div className="flex-1 flex flex-col focus-within:ring-2 focus-within:ring-inset focus-within:ring-[var(--focus-ring)] transition-shadow duration-150">
+          <div className="flex-1 min-h-0 flex flex-col focus-within:ring-2 focus-within:ring-inset focus-within:ring-[var(--focus-ring)] transition-shadow duration-150">
             <textarea
               aria-label="Your Idea"
               value={input}
               onChange={(e) => onInputChange(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Describe what you want to achieve…"
-              className="w-full flex-1 min-h-[220px] resize-none bg-transparent px-5 py-4 text-[15.5px] leading-[1.58] text-primary placeholder:text-tertiary focus:outline-none"
+              className="w-full flex-1 min-h-[190px] resize-none bg-transparent px-5 py-4 text-[15px] leading-[1.6] text-primary placeholder:text-tertiary focus:outline-none"
             />
           </div>
 
           {/* Clarification Questions */}
           {pendingQuestions.length > 0 && (
             <div
-              className="mx-4 mb-4 rounded-lg border p-3.5 space-y-3 bg-elevated/70"
+              className="mx-4 mb-3 rounded-lg border p-3.5 space-y-2.5 bg-elevated"
               style={{ borderColor: "var(--hairline-separator)" }}
             >
               <div className="text-[13px] font-medium text-primary">
                 A few quick questions to tailor your prompt
               </div>
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {pendingQuestions.map((question, index) => (
                   <div key={question} className="space-y-1">
                     <label
                       htmlFor={`clarification-${index}`}
-                      className="block text-[13px] text-secondary"
+                      className="block text-[12.5px] text-secondary"
                     >
                       {question}
                     </label>
@@ -258,7 +258,7 @@ export function StudioWorkspace({
                         }))
                       }
                       placeholder="Optional answer…"
-                      className="apple-focus w-full rounded-md border bg-canvas px-2.5 py-1.5 text-[14px] text-primary placeholder:text-tertiary"
+                      className="apple-focus w-full rounded-md border bg-editor px-2.5 py-1.5 text-[13.5px] text-primary placeholder:text-tertiary"
                       style={{ borderColor: "var(--hairline-separator)" }}
                     />
                   </div>
@@ -286,7 +286,7 @@ export function StudioWorkspace({
           )}
 
           {pendingQuestions.length === 0 && clarifications.length > 0 && (
-            <div className="px-5 pb-2 text-[12.5px] text-tertiary">
+            <div className="px-5 pb-2 text-[12px] text-tertiary">
               Using {clarifications.filter((c) => c.answer.trim()).length} clarification{" "}
               {clarifications.filter((c) => c.answer.trim()).length === 1
                 ? "answer"
@@ -296,7 +296,7 @@ export function StudioWorkspace({
 
           {/* Attached bottom action bar */}
           <div
-            className="flex items-center justify-between gap-3 px-5 h-12 shrink-0 border-t bg-elevated/35"
+            className="flex items-center justify-between gap-3 px-5 h-12 shrink-0 border-t"
             style={{ borderColor: "var(--hairline-separator)" }}
           >
             <span className="text-[12px] text-tertiary hidden sm:inline">
@@ -316,21 +316,21 @@ export function StudioWorkspace({
         {/* Right pane — Generated Prompt */}
         <section
           aria-labelledby="generated-prompt-heading"
-          className="flex flex-col min-h-[300px] lg:min-h-0"
+          className="flex flex-col min-h-[280px] lg:min-h-0"
           style={{ borderColor: "var(--hairline-separator)" }}
         >
           <div
-            className="flex items-center justify-between px-5 h-11 shrink-0 border-b"
+            className="flex items-center justify-between px-5 h-10 shrink-0 border-b"
             style={{ borderColor: "var(--hairline-separator)" }}
           >
             <h2
               id="generated-prompt-heading"
-              className="text-[13.5px] font-medium text-primary"
+              className="text-[13px] font-medium text-secondary"
             >
               Generated Prompt
             </h2>
             {hasPrompt && !isGenerating && (
-              <span className="text-[12.5px] text-tertiary">
+              <span className="text-[12px] text-tertiary">
                 {justSaved ? "Saved to History" : isSaved ? "Saved" : "Ready"}
               </span>
             )}
@@ -340,33 +340,33 @@ export function StudioWorkspace({
             <div
               role="status"
               aria-live="polite"
-              className="flex-1 min-h-[220px] flex flex-col items-center justify-center px-6 py-10 text-center"
+              className="flex-1 min-h-[200px] flex flex-col items-center justify-center px-6 py-8 text-center"
             >
               <div
-                className="w-4 h-4 rounded-full border-[1.75px] border-t-transparent animate-spin mb-3"
+                className="w-4 h-4 rounded-full border-[1.75px] border-t-transparent animate-spin mb-2.5"
                 style={{ borderColor: "var(--accent-color)", borderTopColor: "transparent" }}
                 aria-hidden="true"
               />
               <p className="text-[14px] font-medium text-primary">
                 Crafting your prompt…
               </p>
-              <p className="mt-1 text-[13px] text-secondary">
+              <p className="mt-0.5 text-[13px] text-secondary">
                 Applying the RISEN framework.
               </p>
             </div>
           ) : hasPrompt ? (
-            <div className="flex-1 flex flex-col focus-within:ring-2 focus-within:ring-inset focus-within:ring-[var(--focus-ring)] transition-shadow duration-150">
+            <div className="flex-1 min-h-0 flex flex-col focus-within:ring-2 focus-within:ring-inset focus-within:ring-[var(--focus-ring)] transition-shadow duration-150">
               <textarea
                 ref={outputRef}
                 aria-label="Generated Prompt"
                 value={generatedPrompt}
                 onChange={(e) => onGeneratedPromptChange(e.target.value)}
-                className="w-full flex-1 min-h-[220px] resize-none bg-transparent px-5 py-4 text-[15px] leading-[1.6] text-primary focus:outline-none"
+                className="w-full flex-1 min-h-[200px] resize-none bg-transparent px-5 py-4 text-[15px] leading-[1.6] text-primary focus:outline-none"
               />
             </div>
           ) : (
-            <div className="flex-1 min-h-[220px] flex flex-col items-center justify-center px-6 py-10 text-center">
-              <p className="text-[15px] font-medium text-secondary">
+            <div className="flex-1 min-h-[200px] flex flex-col items-center justify-center px-6 py-8 text-center">
+              <p className="text-[14px] font-medium text-secondary">
                 Your structured prompt will appear here.
               </p>
               <p className="mt-1 text-[13px] text-tertiary">
@@ -375,10 +375,10 @@ export function StudioWorkspace({
             </div>
           )}
 
-          {/* Contextual action toolbar */}
+          {/* Compact bottom toolbar */}
           {hasPrompt && !isGenerating ? (
             <div
-              className="flex flex-wrap items-center justify-between gap-2 px-4 h-12 shrink-0 border-t bg-elevated/35"
+              className="flex flex-wrap items-center justify-between gap-2 px-4 h-12 shrink-0 border-t"
               style={{ borderColor: "var(--hairline-separator)" }}
               role="toolbar"
               aria-label="Prompt actions"
@@ -389,7 +389,7 @@ export function StudioWorkspace({
                   onClick={handleCopy}
                   className="apple-focus inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] font-medium text-primary hover:bg-[var(--hover-bg)] active:scale-[0.98] transition-all duration-150"
                 >
-                  <svg className="w-3.5 h-3.5 text-secondary" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                  <svg className="w-3.5 h-3.5 text-secondary" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" aria-hidden="true">
                     <rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.5" />
                     <path d="M10.75 5.25V3.75a1.5 1.5 0 0 0-1.5-1.5h-5.5a1.5 1.5 0 0 0-1.5 1.5v5.5a1.5 1.5 0 0 0 1.5 1.5h1.5" />
                   </svg>
@@ -400,7 +400,7 @@ export function StudioWorkspace({
                   onClick={handleEditFocus}
                   className="apple-focus inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] font-medium text-secondary hover:text-primary hover:bg-[var(--hover-bg)] active:scale-[0.98] transition-all duration-150"
                 >
-                  <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" aria-hidden="true">
                     <path d="M11.25 2.5l2.25 2.25-7.75 7.75H3.5v-2.25l7.75-7.75z" strokeLinejoin="round" />
                   </svg>
                   <span>Edit</span>
@@ -415,7 +415,7 @@ export function StudioWorkspace({
                   }
                   className="apple-focus inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] font-medium text-secondary hover:text-primary hover:bg-[var(--hover-bg)] active:scale-[0.98] transition-all duration-150"
                 >
-                  <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" aria-hidden="true">
                     <path d="M13.25 8a5.25 5.25 0 1 1-1.35-3.5" strokeLinecap="round" />
                     <path d="M13.25 2.75v2.5h-2.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -437,7 +437,7 @@ export function StudioWorkspace({
                   aria-label="Download as TXT"
                   className="apple-focus inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] font-medium text-secondary hover:text-primary hover:bg-[var(--hover-bg)] active:scale-[0.98] transition-all duration-150"
                 >
-                  <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" aria-hidden="true">
                     <path d="M8 2.5v7.25M5.25 7.25 8 10l2.75-2.75M3 12.75h10" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                   <span>Download</span>
@@ -446,7 +446,7 @@ export function StudioWorkspace({
             </div>
           ) : (
             <div
-              className="h-12 shrink-0 px-5 border-t bg-elevated/35 hidden lg:block"
+              className="h-12 shrink-0 px-5 border-t hidden lg:block"
               style={{ borderColor: "var(--hairline-separator)" }}
               aria-hidden="true"
             />

@@ -235,25 +235,26 @@ export function PromptStudioApp() {
       />
 
       <div className="flex-1 min-w-0 flex flex-col md:h-full">
-        {/* Top toolbar integrated into the main content area */}
+        {/* Compact macOS-style top toolbar (56px) */}
         <header
-          className="hidden md:flex h-12 shrink-0 items-center justify-between px-8 border-b bg-canvas"
+          className="hidden md:flex h-14 shrink-0 items-center justify-between px-8 border-b bg-canvas"
           style={{ borderColor: "var(--hairline-separator)" }}
         >
-          <div className="text-[13.5px] font-medium text-primary">
+          <div className="text-[15px] font-semibold tracking-tight text-primary">
             {VIEW_TITLES[activeSection]}
           </div>
 
-          <div className="text-[12.5px] text-secondary">
-            {settings.demoMode ? "Demonstration Mode" : ""}
-          </div>
-
-          <div className="flex items-center justify-end min-w-[72px]">
+          <div className="flex items-center gap-3">
+            {settings.demoMode && (
+              <span className="text-[12.5px] text-secondary">
+                Demo Mode
+              </span>
+            )}
             {activeSection !== "settings" && (
               <button
                 type="button"
                 onClick={() => setActiveSection("settings")}
-                className="apple-focus rounded-md px-2 py-1 text-[13px] text-secondary hover:text-primary hover:bg-[var(--hover-bg)] transition-colors duration-150"
+                className="apple-focus rounded-md px-2.5 py-1 text-[13px] font-medium text-secondary hover:text-primary hover:bg-[var(--hover-bg)] transition-colors duration-150"
               >
                 Settings
               </button>
@@ -261,9 +262,9 @@ export function PromptStudioApp() {
           </div>
         </header>
 
-        {/* Scrollable main content region */}
-        <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 md:py-7">
-          <div className="mx-auto max-w-6xl h-full flex flex-col">
+        {/* Scrollable centered content column (max 1100px) */}
+        <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
+          <div className="mx-auto w-full max-w-[1100px]">
             {activeSection === "studio" && (
               <StudioWorkspace
                 input={input}

@@ -12,9 +12,9 @@ interface SettingsViewProps {
 }
 
 const THEME_OPTIONS: Array<{ value: ThemePreference; label: string }> = [
-  { value: "system", label: "System" },
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
+  { value: "system", label: "System" },
 ];
 
 export function SettingsView({
@@ -27,19 +27,19 @@ export function SettingsView({
   const [confirmClear, setConfirmClear] = useState(false);
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="max-w-2xl space-y-5">
       <div>
-        <h1 className="text-[28px] md:text-[30px] font-semibold tracking-tight text-primary leading-tight">
+        <h1 className="text-[26px] font-semibold tracking-tight text-primary leading-snug">
           Settings
         </h1>
-        <p className="mt-1 text-[14px] text-secondary">
+        <p className="mt-0.5 text-[13px] text-secondary">
           Appearance, AI connection, and local storage.
         </p>
       </div>
 
       {/* Appearance */}
       <section
-        className="rounded-lg border bg-canvas overflow-hidden"
+        className="rounded-[11px] border bg-editor overflow-hidden"
         style={{ borderColor: "var(--hairline-separator)" }}
       >
         <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -52,7 +52,7 @@ export function SettingsView({
           <div
             role="radiogroup"
             aria-label="Theme preference"
-            className="inline-flex rounded-md p-0.5 bg-elevated border"
+            className="inline-flex rounded-md p-0.5 bg-canvas border"
             style={{ borderColor: "var(--hairline-separator)" }}
           >
             {THEME_OPTIONS.map((option) => {
@@ -68,7 +68,7 @@ export function SettingsView({
                   }
                   className={`apple-focus rounded px-3 py-1 text-[13px] font-medium transition-colors duration-150 ${
                     selected
-                      ? "bg-canvas text-primary"
+                      ? "bg-editor text-primary"
                       : "text-secondary hover:text-primary"
                   }`}
                 >
@@ -82,7 +82,7 @@ export function SettingsView({
 
       {/* Server AI Integration */}
       <section
-        className="rounded-lg border bg-canvas overflow-hidden divide-y"
+        className="rounded-[11px] border bg-editor overflow-hidden divide-y"
         style={{ borderColor: "var(--hairline-separator)" }}
       >
         <div className="px-5 py-4 space-y-3" style={{ borderColor: "var(--hairline-separator)" }}>
@@ -125,7 +125,7 @@ export function SettingsView({
 
           {apiConfig && !apiConfig.configured && (
             <div
-              className="rounded-md border px-3.5 py-3 text-[13px] text-secondary bg-elevated/60 space-y-1"
+              className="rounded-md border px-3.5 py-3 text-[13px] text-secondary bg-elevated space-y-1"
               style={{ borderColor: "var(--hairline-separator)" }}
             >
               <p className="text-primary font-medium">Setup instructions</p>
@@ -174,7 +174,7 @@ export function SettingsView({
 
       {/* Local Data */}
       <section
-        className="rounded-lg border bg-canvas overflow-hidden"
+        className="rounded-[11px] border bg-editor overflow-hidden"
         style={{ borderColor: "var(--hairline-separator)" }}
       >
         <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

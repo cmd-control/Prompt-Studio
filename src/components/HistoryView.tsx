@@ -75,13 +75,13 @@ export function HistoryView({
     : "Saved prompts stored locally in your browser.";
 
   return (
-    <div className="flex-1 flex flex-col gap-5">
+    <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-[28px] md:text-[30px] font-semibold tracking-tight text-primary leading-tight">
+          <h1 className="text-[26px] font-semibold tracking-tight text-primary leading-snug">
             {title}
           </h1>
-          <p className="mt-1 text-[14px] text-secondary">{subtitle}</p>
+          <p className="mt-0.5 text-[13px] text-secondary">{subtitle}</p>
         </div>
 
         <div className="w-full sm:w-64">
@@ -91,7 +91,7 @@ export function HistoryView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search"
-            className="apple-focus w-full rounded-md border bg-elevated/50 px-3 py-1.5 text-[13.5px] text-primary placeholder:text-tertiary"
+            className="apple-focus w-full rounded-md border bg-editor px-3 py-1.5 text-[13.5px] text-primary placeholder:text-tertiary"
             style={{ borderColor: "var(--hairline-separator)" }}
           />
         </div>
@@ -99,10 +99,10 @@ export function HistoryView({
 
       {filtered.length === 0 ? (
         <div
-          className="flex-1 min-h-[320px] rounded-lg border bg-canvas px-6 py-14 flex flex-col items-center justify-center text-center"
+          className="min-h-[320px] rounded-[11px] border bg-editor px-6 py-12 flex flex-col items-center justify-center text-center"
           style={{ borderColor: "var(--hairline-separator)" }}
         >
-          <p className="text-[15px] font-medium text-primary">
+          <p className="text-[14px] font-medium text-primary">
             {searchQuery.trim()
               ? "No matching prompts"
               : favoritesOnly
@@ -119,12 +119,12 @@ export function HistoryView({
         </div>
       ) : (
         <div
-          className="flex-1 min-h-[420px] grid grid-cols-1 lg:grid-cols-12 rounded-lg border bg-canvas overflow-hidden divide-y lg:divide-y-0 lg:divide-x"
+          className="lg:h-[520px] grid grid-cols-1 lg:grid-cols-12 rounded-[11px] border bg-editor overflow-hidden divide-y lg:divide-y-0 lg:divide-x"
           style={{ borderColor: "var(--hairline-separator)" }}
         >
           {/* Apple Notes-inspired list */}
           <div
-            className="lg:col-span-5 max-h-[380px] lg:max-h-none overflow-y-auto divide-y"
+            className="lg:col-span-5 max-h-[340px] lg:max-h-none overflow-y-auto divide-y"
             style={{ borderColor: "var(--hairline-separator)" }}
           >
             {filtered.map((item) => {
@@ -149,7 +149,7 @@ export function HistoryView({
                   style={{ borderColor: "var(--hairline-separator)" }}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-[13.5px] font-semibold text-primary line-clamp-1">
+                    <h3 className="text-[13.5px] font-medium text-primary line-clamp-1">
                       {item.title}
                     </h3>
                     <button
@@ -183,12 +183,12 @@ export function HistoryView({
           {/* Detail reading pane */}
           {activeItem && (
             <div
-              className="lg:col-span-7 flex flex-col justify-between"
+              className="lg:col-span-7 flex flex-col justify-between min-h-0"
               style={{ borderColor: "var(--hairline-separator)" }}
             >
               <div className="flex-1 overflow-y-auto">
                 <div
-                  className="px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-3"
+                  className="px-5 py-3 border-b flex flex-wrap items-center justify-between gap-3"
                   style={{ borderColor: "var(--hairline-separator)" }}
                 >
                   {editingId === activeItem.id ? (
@@ -205,7 +205,7 @@ export function HistoryView({
                         value={draftTitle}
                         onChange={(e) => setDraftTitle(e.target.value)}
                         onBlur={() => commitRename(activeItem.id)}
-                        className="apple-focus flex-1 rounded-md border bg-canvas px-2.5 py-1 text-[14px] font-medium text-primary"
+                        className="apple-focus flex-1 rounded-md border bg-editor px-2.5 py-1 text-[14px] font-medium text-primary"
                         style={{ borderColor: "var(--hairline-separator)" }}
                       />
                     </form>
@@ -263,7 +263,7 @@ export function HistoryView({
               </div>
 
               <div
-                className="px-5 h-12 shrink-0 border-t bg-elevated/35 flex items-center justify-between gap-2"
+                className="px-5 h-12 shrink-0 border-t flex items-center justify-between gap-2"
                 style={{ borderColor: "var(--hairline-separator)" }}
               >
                 <div className="flex items-center gap-1">

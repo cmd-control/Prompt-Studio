@@ -21,27 +21,27 @@ const NAV_ITEMS: Array<{
 ];
 
 function NavIcon({ id, active }: { id: NavSection; active: boolean }) {
-  const common = `w-[15px] h-[15px] shrink-0 transition-colors ${
+  const common = `w-[14px] h-[14px] shrink-0 transition-colors ${
     active ? "text-accent" : "text-secondary"
   }`;
   switch (id) {
     case "studio":
       return (
-        <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" aria-hidden="true">
           <rect x="2.25" y="2.25" width="11.5" height="11.5" rx="2.25" />
           <path d="M5.25 6h5.5M5.25 8.5h5.5M5.25 11h3.25" strokeLinecap="round" />
         </svg>
       );
     case "history":
       return (
-        <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" aria-hidden="true">
           <circle cx="8" cy="8" r="5.75" />
           <path d="M8 4.75V8l2.25 1.35" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case "favorites":
       return (
-        <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" aria-hidden="true">
           <path
             d="M8 2.25l1.75 3.55 3.92.57-2.83 2.76.67 3.9L8 11.18l-3.51 1.85.67-3.9-2.83-2.76 3.92-.57L8 2.25z"
             strokeLinejoin="round"
@@ -50,7 +50,7 @@ function NavIcon({ id, active }: { id: NavSection; active: boolean }) {
       );
     case "settings":
       return (
-        <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <svg className={common} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" aria-hidden="true">
           <circle cx="8" cy="8" r="2.2" />
           <path
             d="M8 1.8v1.45M8 12.75v1.45M1.8 8h1.45M12.75 8h1.45M3.62 3.62l1.02 1.02M11.36 11.36l1.02 1.02M12.38 3.62l-1.02 1.02M4.64 11.36l-1.02 1.02"
@@ -84,7 +84,7 @@ export function Sidebar({
     <>
       {/* Mobile compact navigation bar */}
       <header
-        className="md:hidden sticky top-0 z-20 flex items-center justify-between px-4 h-12 border-b bg-sidebar"
+        className="md:hidden sticky top-0 z-20 flex items-center justify-between px-4 h-13 border-b bg-sidebar"
         style={{ borderColor: "var(--hairline-separator)" }}
       >
         <button
@@ -133,9 +133,9 @@ export function Sidebar({
                     type="button"
                     onClick={() => handleSelect(item.id)}
                     aria-current={isActive ? "page" : undefined}
-                    className={`apple-focus w-full flex items-center justify-between rounded-md px-3 py-2 text-[14px] transition-colors duration-150 ${
+                    className={`apple-focus w-full flex items-center justify-between rounded-md px-3 py-2 text-[13.5px] transition-colors duration-150 ${
                       isActive
-                        ? "bg-[var(--nav-selected-bg)] font-semibold text-primary"
+                        ? "bg-[var(--nav-selected-bg)] font-medium text-primary"
                         : "font-normal text-secondary hover:text-primary hover:bg-[var(--hover-bg)]"
                     }`}
                   >
@@ -156,26 +156,19 @@ export function Sidebar({
         </nav>
       )}
 
-      {/* Desktop macOS-style sidebar (228px) */}
+      {/* Quiet desktop macOS-style sidebar (220px) */}
       <aside
         aria-label="Primary navigation"
-        className="hidden md:flex md:w-[228px] md:shrink-0 md:flex-col border-r bg-sidebar select-none"
+        className="hidden md:flex md:w-[220px] md:shrink-0 md:flex-col border-r bg-sidebar select-none"
         style={{ borderColor: "var(--hairline-separator)" }}
       >
-        <div
-          className="h-12 px-4 flex items-center border-b shrink-0"
-          style={{ borderColor: "var(--hairline-separator)" }}
-        >
-          <button
-            type="button"
-            onClick={() => handleSelect("studio")}
-            className="apple-focus rounded-md text-left text-[14.5px] font-semibold tracking-tight text-primary"
-          >
+        <div className="px-4 pt-4 pb-2">
+          <span className="text-[12px] font-medium text-secondary">
             Prompt Studio
-          </button>
+          </span>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-0.5">
+        <nav className="flex-1 overflow-y-auto px-2.5 py-1 space-y-0.5">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             const count = getCount(item.id);
@@ -185,9 +178,9 @@ export function Sidebar({
                 type="button"
                 onClick={() => handleSelect(item.id)}
                 aria-current={isActive ? "page" : undefined}
-                className={`apple-focus w-full flex items-center justify-between rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors duration-150 ${
+                className={`apple-focus w-full flex items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] transition-colors duration-150 ${
                   isActive
-                    ? "bg-[var(--nav-selected-bg)] font-semibold text-primary"
+                    ? "bg-[var(--nav-selected-bg)] font-medium text-primary"
                     : "font-normal text-secondary hover:text-primary hover:bg-[var(--hover-bg)]"
                 }`}
               >
