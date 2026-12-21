@@ -1,48 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f5f5f7;
-  --bg-surface: #ffffff;
-  --bg-surface-secondary: #f2f2f7;
-  --bg-sidebar: #fbfbfd;
+  --bg-canvas: #ffffff;
+  --bg-sidebar: #f5f5f7;
+  --bg-elevated: #f5f5f7;
+  --bg-hover: rgba(0, 0, 0, 0.04);
+  --bg-selected: rgba(0, 0, 0, 0.065);
   --text-primary: #1d1d1f;
   --text-secondary: #6e6e73;
   --text-tertiary: #86868b;
-  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-hairline: rgba(0, 0, 0, 0.08);
   --border-strong: rgba(0, 0, 0, 0.14);
   --accent: #0071e3;
   --accent-hover: #0077ed;
-  --accent-text: #ffffff;
   --danger: #d70015;
   --success: #248a3d;
-  --shadow-panel: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
-  --focus-ring: rgba(0, 113, 227, 0.25);
+  --focus-ring: rgba(0, 113, 227, 0.24);
 }
 
 html.dark {
-  --bg-canvas: #0b0b0c;
-  --bg-surface: #1c1c1e;
-  --bg-surface-secondary: #2c2c2e;
-  --bg-sidebar: #141416;
+  --bg-canvas: #141416;
+  --bg-sidebar: #1c1c1e;
+  --bg-elevated: #1c1c1e;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-selected: rgba(255, 255, 255, 0.11);
   --text-primary: #f5f5f7;
   --text-secondary: #98989d;
   --text-tertiary: #6e6e73;
-  --border-subtle: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
   --accent: #0a84ff;
   --accent-hover: #409cff;
-  --accent-text: #ffffff;
   --danger: #ff453a;
   --success: #30d158;
-  --shadow-panel: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.2);
-  --focus-ring: rgba(10, 132, 255, 0.32);
+  --focus-ring: rgba(10, 132, 255, 0.3);
 }
 
 @theme inline {
   --color-canvas: var(--bg-canvas);
-  --color-surface: var(--bg-surface);
-  --color-surface-secondary: var(--bg-surface-secondary);
   --color-sidebar: var(--bg-sidebar);
+  --color-elevated: var(--bg-elevated);
   --color-primary: var(--text-primary);
   --color-secondary: var(--text-secondary);
   --color-tertiary: var(--text-tertiary);
@@ -66,13 +63,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Subtle Apple-style focus ring */
 .apple-focus:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-/* Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

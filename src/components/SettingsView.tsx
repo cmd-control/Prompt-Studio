@@ -27,27 +27,24 @@ export function SettingsView({
   const [confirmClear, setConfirmClear] = useState(false);
 
   return (
-    <div className="max-w-2xl space-y-8">
+    <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-[28px] font-semibold tracking-tight text-primary">
+        <h1 className="text-[26px] md:text-[28px] font-semibold tracking-tight text-primary leading-tight">
           Settings
         </h1>
-        <p className="mt-1 text-[15px] text-secondary">
-          Configure appearance, AI connection, and local storage.
+        <p className="mt-1 text-[14.5px] text-secondary">
+          Appearance, AI connection, and local storage.
         </p>
       </div>
 
       {/* Appearance */}
       <section
-        className="rounded-xl border bg-surface p-5"
-        style={{
-          borderColor: "var(--border-subtle)",
-          boxShadow: "var(--shadow-panel)",
-        }}
+        className="rounded-xl border bg-canvas overflow-hidden"
+        style={{ borderColor: "var(--border-hairline)" }}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-[15px] font-medium text-primary">Appearance</h2>
+            <h2 className="text-[14.5px] font-medium text-primary">Appearance</h2>
             <p className="mt-0.5 text-[13px] text-secondary">
               Choose light, dark, or match your system appearance.
             </p>
@@ -55,7 +52,8 @@ export function SettingsView({
           <div
             role="radiogroup"
             aria-label="Theme preference"
-            className="inline-flex rounded-lg p-1 bg-[var(--bg-surface-secondary)]"
+            className="inline-flex rounded-lg p-0.5 bg-elevated border"
+            style={{ borderColor: "var(--border-hairline)" }}
           >
             {THEME_OPTIONS.map((option) => {
               const selected = settings.theme === option.value;
@@ -68,9 +66,9 @@ export function SettingsView({
                   onClick={() =>
                     onUpdateSettings({ ...settings, theme: option.value })
                   }
-                  className={`apple-focus rounded-md px-3 py-1.5 text-[13px] font-medium transition-all ${
+                  className={`apple-focus rounded-md px-3 py-1 text-[12.5px] font-medium transition-colors ${
                     selected
-                      ? "bg-surface text-primary shadow-sm"
+                      ? "bg-canvas text-primary shadow-xs"
                       : "text-secondary hover:text-primary"
                   }`}
                 >
@@ -82,69 +80,66 @@ export function SettingsView({
         </div>
       </section>
 
-      {/* AI Connection */}
+      {/* Server AI Integration */}
       <section
-        className="rounded-xl border bg-surface p-5 space-y-4"
-        style={{
-          borderColor: "var(--border-subtle)",
-          boxShadow: "var(--shadow-panel)",
-        }}
+        className="rounded-xl border bg-canvas overflow-hidden divide-y"
+        style={{ borderColor: "var(--border-hairline)" }}
       >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="text-[15px] font-medium text-primary">
-              Server AI Integration
-            </h2>
-            <p className="mt-0.5 text-[13px] text-secondary">
-              API credentials stay on the server in environment variables.
-            </p>
+        <div className="px-5 py-4 space-y-3" style={{ borderColor: "var(--border-hairline)" }}>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-[14.5px] font-medium text-primary">
+                Server AI Integration
+              </h2>
+              <p className="mt-0.5 text-[13px] text-secondary">
+                API credentials are stored server-side in environment variables.
+              </p>
+            </div>
+            <span
+              className="text-[13px] font-medium"
+              style={{
+                color: apiConfig?.configured ? "var(--success)" : "var(--text-secondary)",
+              }}
+            >
+              {apiConfig === null
+                ? "Checking…"
+                : apiConfig.configured
+                ? "Configured"
+                : "Not configured"}
+            </span>
           </div>
-          <span
-            className="text-[13px] font-medium"
-            style={{
-              color: apiConfig?.configured ? "var(--success)" : "var(--text-secondary)",
-            }}
-          >
-            {apiConfig === null
-              ? "Checking…"
-              : apiConfig.configured
-              ? "Configured"
-              : "Not configured"}
-          </span>
+
+          {apiConfig && (
+            <div className="text-[13px] text-secondary flex flex-wrap gap-x-6 gap-y-1">
+              <span>
+                Model: <span className="text-primary font-medium">{apiConfig.model}</span>
+              </span>
+              <span>
+                Provider:{" "}
+                <span className="text-primary font-medium">{apiConfig.provider}</span>
+              </span>
+            </div>
+          )}
+
+          {apiConfig && !apiConfig.configured && (
+            <div
+              className="rounded-lg border px-3.5 py-3 text-[13px] text-secondary bg-elevated/60 space-y-1"
+              style={{ borderColor: "var(--border-hairline)" }}
+            >
+              <p className="text-primary font-medium">Setup instructions</p>
+              <p>
+                Copy <code className="font-mono text-[12px]">.env.example</code> to{" "}
+                <code className="font-mono text-[12px]">.env.local</code>, add your{" "}
+                <code className="font-mono text-[12px]">AI_API_KEY</code>, and restart the
+                server.
+              </p>
+            </div>
+          )}
         </div>
 
-        {apiConfig && (
-          <div
-            className="rounded-lg px-3.5 py-2.5 text-[13px] bg-[var(--bg-surface-secondary)] text-secondary space-y-1"
-          >
-            <div>
-              Model: <span className="text-primary font-medium">{apiConfig.model}</span>
-            </div>
-            <div>
-              Provider host:{" "}
-              <span className="text-primary font-medium">{apiConfig.provider}</span>
-            </div>
-          </div>
-        )}
-
-        {apiConfig && !apiConfig.configured && (
-          <div
-            className="rounded-lg border px-3.5 py-3 text-[13px] text-secondary space-y-2"
-            style={{ borderColor: "var(--border-subtle)" }}
-          >
-            <p className="text-primary font-medium">Setup instructions</p>
-            <p>
-              Copy <code className="font-mono text-[12px]">.env.example</code> to{" "}
-              <code className="font-mono text-[12px]">.env.local</code>, add your{" "}
-              <code className="font-mono text-[12px]">AI_API_KEY</code>, and restart the
-              development server.
-            </p>
-          </div>
-        )}
-
         <div
-          className="pt-3 border-t flex items-center justify-between gap-4"
-          style={{ borderColor: "var(--border-subtle)" }}
+          className="px-5 py-4 flex items-center justify-between gap-4"
+          style={{ borderColor: "var(--border-hairline)" }}
         >
           <div>
             <h3 className="text-[14px] font-medium text-primary">
@@ -177,15 +172,12 @@ export function SettingsView({
 
       {/* Local Data */}
       <section
-        className="rounded-xl border bg-surface p-5"
-        style={{
-          borderColor: "var(--border-subtle)",
-          boxShadow: "var(--shadow-panel)",
-        }}
+        className="rounded-xl border bg-canvas overflow-hidden"
+        style={{ borderColor: "var(--border-hairline)" }}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-[15px] font-medium text-primary">
+            <h2 className="text-[14.5px] font-medium text-primary">
               Saved Prompts
             </h2>
             <p className="mt-0.5 text-[13px] text-secondary">
@@ -204,7 +196,7 @@ export function SettingsView({
                       onClearHistory();
                       setConfirmClear(false);
                     }}
-                    className="apple-focus rounded-lg px-3 py-1.5 text-[13px] font-medium text-white transition-opacity hover:opacity-90"
+                    className="apple-focus rounded-lg px-3 py-1.5 text-[12.5px] font-medium text-white transition-opacity hover:opacity-90"
                     style={{ backgroundColor: "var(--danger)" }}
                   >
                     Confirm Clear
@@ -212,7 +204,7 @@ export function SettingsView({
                   <button
                     type="button"
                     onClick={() => setConfirmClear(false)}
-                    className="apple-focus rounded-lg px-3 py-1.5 text-[13px] font-medium text-secondary hover:text-primary hover:bg-[var(--bg-surface-secondary)] transition-colors"
+                    className="apple-focus rounded-lg px-3 py-1.5 text-[12.5px] font-medium text-secondary hover:text-primary hover:bg-[var(--bg-hover)] transition-colors"
                   >
                     Cancel
                   </button>
@@ -221,7 +213,7 @@ export function SettingsView({
                 <button
                   type="button"
                   onClick={() => setConfirmClear(true)}
-                  className="apple-focus rounded-lg px-3 py-1.5 text-[13px] font-medium hover:bg-[var(--bg-surface-secondary)] transition-colors"
+                  className="apple-focus rounded-lg px-3 py-1.5 text-[12.5px] font-medium hover:bg-[var(--bg-hover)] transition-colors"
                   style={{ color: "var(--danger)" }}
                 >
                   Clear All History
