@@ -85,6 +85,20 @@ function classifyGeminiError(
     };
   }
 
+  if (
+    lower.includes("503") ||
+    lower.includes("unavailable") ||
+    lower.includes("high demand") ||
+    lower.includes("overloaded")
+  ) {
+    return {
+      status: 503,
+      code: "SERVICE_UNAVAILABLE",
+      message:
+        "Gemini generation failed: Gemini is temporarily experiencing high demand (503). Please try again in a moment.",
+    };
+  }
+
   return {
     status: 502,
     code: "GEMINI_ERROR",
@@ -177,15 +191,30 @@ export async function POST(request: Request) {
 
   try {
     const ai = new GoogleGenAI({ apiKey });
-    const response = await ai.models.generateContent({
-      model,
-      contents: userMessage,
-      config: {
-        systemInstruction,
-        responseMimeType: "application/json",
-        temperature: 0.4,
-      },
-    });
+    const callGemini = () =>
+      ai.models.generateContent({
+        model,
+        contents: userMessage,
+        config: {
+          systemInstruction,
+          responseMimeType: "application/json",
+          temperature: 0.4,
+        },
+      });
+
+    let response;
+    try {
+      response = await callGemini();
+    } catch (firstErr) {
+      const firstClassified = classifyGeminiError(firstErr, model);
+      if (firstClassified.code === "SERVICE_UNAVAILABLE") {
+        console.warn("[Prompt Studio] Gemini 503 transient error, retrying once…");
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        response = await callGemini();
+      } else {
+        throw firstErr;
+      }
+    }
 
     const parsed = parseAiResponse(response.text ?? "", allowClarification);
     console.info("[Prompt Studio] Gemini succeeded:", {
