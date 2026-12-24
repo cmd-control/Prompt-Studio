@@ -406,23 +406,22 @@ export function PromptStudioApp() {
       {/* Layer 2: Hero typography — wider, larger, always above both boxes */}
       {activeSection === "studio" && (
         <div
-          className={`pointer-events-none select-none absolute inset-x-0 z-[2] flex justify-center px-5 md:pl-20 md:pr-8 transition-all duration-300 ${
+          className={`pointer-events-none select-none absolute inset-x-0 z-[2] flex justify-center px-3 sm:px-5 md:pl-20 md:pr-8 transition-all duration-300 ${
             outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-              ? "top-[10%] sm:top-[10.5%] md:top-[11%]"
-              : "top-[20%] sm:top-[23%] md:top-[25%]"
+              ? "top-[9.5%] sm:top-[10.5%] md:top-[11%]"
+              : "top-[16%] sm:top-[22%] md:top-[25%]"
           }`}
         >
           <div className="relative inline-block text-center max-w-6xl w-full">
             <span
               aria-hidden="true"
-              className={`font-display block font-semibold tracking-[0.01em] md:tracking-[0.015em] leading-[1.06] md:leading-[1.03] origin-center md:scale-x-[1.05] transition-all duration-300 ${
+              className={`font-display block font-bold md:font-semibold tracking-[0.02em] md:tracking-[0.015em] leading-[1.04] md:leading-[1.03] origin-center scale-x-[1.06] md:scale-x-[1.05] transition-all duration-300 blur-[9px] md:blur-[14px] ${
                 outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "text-[clamp(1.45rem,5vw,3.45rem)]"
-                  : "text-[clamp(1.95rem,7.8vw,6rem)]"
+                  ? "text-[clamp(1.75rem,7.2vw,2.6rem)] md:text-[clamp(1.85rem,3.9vw,3.45rem)]"
+                  : "text-[clamp(2.35rem,9.8vw,3.6rem)] md:text-[clamp(2.5rem,6.8vw,6rem)]"
               }`}
               style={{
-                color: "rgba(222, 232, 250, 0.62)",
-                filter: "blur(14px)",
+                color: "rgba(222, 232, 250, 0.58)",
                 transform: "translateY(8px)",
               }}
             >
@@ -433,14 +432,13 @@ export function PromptStudioApp() {
 
             <span
               aria-hidden="true"
-              className={`font-display absolute inset-0 font-semibold tracking-[0.01em] md:tracking-[0.015em] leading-[1.06] md:leading-[1.03] origin-center md:scale-x-[1.05] transition-all duration-300 ${
+              className={`hidden md:block font-display absolute inset-0 font-semibold tracking-[0.015em] leading-[1.03] origin-center scale-x-[1.05] transition-all duration-300 blur-[2.6px] ${
                 outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "text-[clamp(1.45rem,5vw,3.45rem)]"
-                  : "text-[clamp(1.95rem,7.8vw,6rem)]"
+                  ? "text-[clamp(1.85rem,3.9vw,3.45rem)]"
+                  : "text-[clamp(2.5rem,6.8vw,6rem)]"
               }`}
               style={{
                 color: "rgba(255, 255, 255, 0.56)",
-                filter: "blur(2.6px)",
               }}
             >
               Your Personal AI
@@ -449,15 +447,14 @@ export function PromptStudioApp() {
             </span>
 
             <h1
-              className={`font-display absolute inset-0 font-semibold tracking-[0.01em] md:tracking-[0.015em] leading-[1.06] md:leading-[1.03] origin-center md:scale-x-[1.05] transition-all duration-300 ${
+              className={`font-display absolute inset-0 font-bold md:font-semibold tracking-[0.02em] md:tracking-[0.015em] leading-[1.04] md:leading-[1.03] origin-center scale-x-[1.06] md:scale-x-[1.05] transition-all duration-300 blur-none md:blur-[0.45px] ${
                 outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "text-[clamp(1.45rem,5vw,3.45rem)]"
-                  : "text-[clamp(1.95rem,7.8vw,6rem)]"
+                  ? "text-[clamp(1.75rem,7.2vw,2.6rem)] md:text-[clamp(1.85rem,3.9vw,3.45rem)]"
+                  : "text-[clamp(2.35rem,9.8vw,3.6rem)] md:text-[clamp(2.5rem,6.8vw,6rem)]"
               }`}
               style={{
-                color: "rgba(252, 250, 248, 0.92)",
-                filter: "blur(0.45px)",
-                textShadow: "0 2px 24px rgba(38, 48, 72, 0.24)",
+                color: "rgba(255, 254, 252, 0.98)",
+                textShadow: "0 2px 20px rgba(10, 16, 28, 0.42)",
               }}
             >
               Your Personal AI

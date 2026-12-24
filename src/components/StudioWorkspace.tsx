@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ApiConfigStatus, ClarificationAnswer } from "@/types/prompt";
 
 interface StudioWorkspaceProps {
@@ -59,16 +59,25 @@ export function StudioWorkspace({
 }: StudioWorkspaceProps) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [copied, setCopied] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const outputRef = useRef<HTMLTextAreaElement>(null);
 
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
   const hasPrompt = generatedPrompt.trim().length > 0;
   const showOutputPanel = outputVisible && (hasPrompt || isGenerating);
   const showConfigNotice = apiConfig !== null && !apiConfig.configured && !demoMode;
 
-  const isExpanded = hovered || focused || input.length > 0 || showOutputPanel;
+  const isExpanded = isMobile || hovered || focused || input.length > 0 || showOutputPanel;
 
   const handleCopy = async () => {
     if (!hasPrompt) return;
@@ -238,7 +247,7 @@ export function StudioWorkspace({
                     Clear
                   </button>
                 )}
-                {!showOutputPanel && input.length === 0 && (
+                {!isMobile && !showOutputPanel && input.length === 0 && (
                   <button
                     type="button"
                     onClick={() => {
@@ -275,7 +284,7 @@ export function StudioWorkspace({
                 showOutputPanel
                   ? "flex-1 min-h-[100px] px-5 py-2.5 overflow-y-auto"
                   : isExpanded
-                  ? "h-[160px] md:h-[200px] px-5 py-2.5 overflow-y-auto"
+                  ? "h-[145px] md:h-[200px] px-5 py-2.5 overflow-y-auto"
                   : "h-[48px] pl-3.5 pr-1 py-3 overflow-hidden"
               }`}
             />
