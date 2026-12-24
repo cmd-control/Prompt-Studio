@@ -22,10 +22,13 @@ function sanitizeErrorForLog(err: unknown, apiKey: string): string {
   return raw.split(apiKey).join("[REDACTED]");
 }
 
-function classifyGeminiError(err: unknown): string {
-  const message =
+function classifyGeminiError(
+  err: unknown,
+  model: string
+): { status: number; code: string; message: string } {
+  const raw =
     err instanceof Error ? err.message : typeof err === "string" ? err : "";
-  const lower = message.toLowerCase();
+  const lower = raw.toLowerCase();
 
   if (
     lower.includes("api_key_invalid") ||
@@ -34,7 +37,12 @@ function classifyGeminiError(err: unknown): string {
     lower.includes("401") ||
     lower.includes("403")
   ) {
-    return "Invalid Gemini API key.";
+    return {
+      status: 401,
+      code: "INVALID_API_KEY",
+      message:
+        "Gemini generation failed: Invalid API key. Check GEMINI_API_KEY in .env.local.",
+    };
   }
 
   if (
@@ -43,7 +51,12 @@ function classifyGeminiError(err: unknown): string {
     lower.includes("rate limit") ||
     lower.includes("resource_exhausted")
   ) {
-    return "Gemini free-tier rate limit or quota exceeded.";
+    return {
+      status: 429,
+      code: "QUOTA_EXCEEDED",
+      message:
+        "Gemini generation failed: Rate limit or free-tier quota exceeded. Please wait and try again.",
+    };
   }
 
   if (
@@ -51,14 +64,33 @@ function classifyGeminiError(err: unknown): string {
     lower.includes("not_found") ||
     lower.includes("no longer available")
   ) {
-    return "Configured Gemini model is unavailable.";
+    return {
+      status: 404,
+      code: "MODEL_UNAVAILABLE",
+      message: `Gemini generation failed: Configured model (${model}) is unavailable.`,
+    };
   }
 
-  if (lower.includes("malformed") || lower.includes("json") || lower.includes("empty response")) {
-    return "Gemini returned a malformed response.";
+  if (
+    lower.includes("malformed") ||
+    lower.includes("json") ||
+    lower.includes("empty response") ||
+    lower.includes("prompt generation was required")
+  ) {
+    return {
+      status: 502,
+      code: "MALFORMED_RESPONSE",
+      message:
+        "Gemini generation failed: Received a malformed response from Gemini. Please try again.",
+    };
   }
 
-  return "Gemini service is temporarily unavailable.";
+  return {
+    status: 502,
+    code: "GEMINI_ERROR",
+    message:
+      "Gemini generation failed: Network or server error while contacting Gemini. Please try again.",
+  };
 }
 
 export async function POST(request: Request) {
@@ -90,33 +122,16 @@ export async function POST(request: Request) {
     );
   }
 
-  const buildFallback = (reason?: string) => {
-    const fallback = generateDemoResponse({
+  // Local rule-based RISEN generator is ONLY used when Demonstration Mode is explicitly active
+  if (body.demoMode) {
+    console.info("[Prompt Studio] Generation mode: demonstration (local)");
+    const demoResult = generateDemoResponse({
       input,
       clarifications: body.clarifications,
       skipClarifications: body.skipClarifications,
       forceGenerate: body.forceGenerate,
     });
-    if (reason) {
-      return {
-        ...fallback,
-        isDemo: false,
-        fallbackUsed: true,
-        fallbackReason: reason,
-      };
-    }
-    return fallback;
-  };
-
-  if (body.demoMode) {
-    return NextResponse.json(buildFallback());
-  }
-
-  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
-  if (!apiKey || apiKey === "your_gemini_api_key_here") {
-    return NextResponse.json(
-      buildFallback("Gemini API key is not configured.")
-    );
+    return NextResponse.json(demoResult);
   }
 
   const model = resolveGeminiModel(process.env.GEMINI_MODEL);
@@ -126,11 +141,38 @@ export async function POST(request: Request) {
   const allowClarification =
     !body.skipClarifications && !body.forceGenerate && !hasClarifications;
 
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+  if (!apiKey || apiKey === "your_gemini_api_key_here") {
+    console.error("[Prompt Studio] Gemini request blocked:", {
+      geminiAttempted: false,
+      model,
+      hasClarifications,
+      forceGenerate: Boolean(body.forceGenerate),
+      errorClassification: "API_KEY_MISSING",
+    });
+    return NextResponse.json(
+      {
+        error:
+          "Gemini generation failed: API key is missing. Add GEMINI_API_KEY to .env.local and restart the development server.",
+        code: "API_KEY_MISSING",
+      },
+      { status: 503 }
+    );
+  }
+
   const systemInstruction = buildInstructionPrompt(allowClarification);
   const userMessage = buildUserMessage({
     input,
     clarifications: body.clarifications,
     skipClarifications: body.skipClarifications,
+  });
+
+  console.info("[Prompt Studio] Calling Gemini:", {
+    geminiAttempted: true,
+    model,
+    hasClarifications,
+    forceGenerate: Boolean(body.forceGenerate),
+    allowClarification,
   });
 
   try {
@@ -146,13 +188,32 @@ export async function POST(request: Request) {
     });
 
     const parsed = parseAiResponse(response.text ?? "", allowClarification);
+    console.info("[Prompt Studio] Gemini succeeded:", {
+      geminiAttempted: true,
+      model,
+      hasClarifications,
+      geminiResponseStatus: "ok",
+      parsedStatus: parsed.status,
+    });
+
     return NextResponse.json(parsed);
   } catch (err) {
-    console.error(
-      "[Prompt Studio] Gemini generation failed:",
-      sanitizeErrorForLog(err, apiKey)
+    const classified = classifyGeminiError(err, model);
+    console.error("[Prompt Studio] Gemini failed:", {
+      geminiAttempted: true,
+      model,
+      hasClarifications,
+      geminiResponseStatus: "error",
+      errorClassification: classified.code,
+      detail: sanitizeErrorForLog(err, apiKey),
+    });
+
+    return NextResponse.json(
+      {
+        error: classified.message,
+        code: classified.code,
+      },
+      { status: classified.status }
     );
-    const reason = classifyGeminiError(err);
-    return NextResponse.json(buildFallback(reason));
   }
 }
