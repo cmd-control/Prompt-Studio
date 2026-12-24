@@ -11,6 +11,17 @@ import type { GenerateRequestBody } from "@/types/prompt";
 
 const MAX_INPUT_LENGTH = 20000;
 
+function sanitizeErrorForLog(err: unknown, apiKey: string): string {
+  const raw =
+    err instanceof Error
+      ? `${err.name}: ${err.message}`
+      : typeof err === "string"
+      ? err
+      : JSON.stringify(err);
+  if (!apiKey) return raw;
+  return raw.split(apiKey).join("[REDACTED]");
+}
+
 function classifyGeminiError(err: unknown): string {
   const message =
     err instanceof Error ? err.message : typeof err === "string" ? err : "";
@@ -134,9 +145,13 @@ export async function POST(request: Request) {
       },
     });
 
-    const parsed = parseAiResponse(response.text ?? "");
+    const parsed = parseAiResponse(response.text ?? "", allowClarification);
     return NextResponse.json(parsed);
   } catch (err) {
+    console.error(
+      "[Prompt Studio] Gemini generation failed:",
+      sanitizeErrorForLog(err, apiKey)
+    );
     const reason = classifyGeminiError(err);
     return NextResponse.json(buildFallback(reason));
   }

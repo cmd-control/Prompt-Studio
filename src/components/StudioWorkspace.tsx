@@ -344,7 +344,13 @@ export function StudioWorkspace({
             </h2>
             {hasPrompt && !isGenerating && (
               <span className="text-[12px] text-tertiary">
-                {justSaved ? "Saved to History" : isSaved ? "Saved" : "Ready"}
+                {justSaved
+                  ? "Saved to History"
+                  : isSaved
+                  ? "Saved"
+                  : fallbackNotice
+                  ? "Local RISEN fallback"
+                  : "Ready"}
               </span>
             )}
           </div>

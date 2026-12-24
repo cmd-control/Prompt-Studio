@@ -13,14 +13,14 @@ Narrowing — define supported boundaries, constraints, and assumptions.
 
 Do not invent important facts.
 Do not change the user's goal.
-If essential information is missing, return up to three concise clarification questions.
-If the user skips clarification, use clearly labeled assumptions or placeholders.
-Avoid generic filler and unnecessary verbosity.
-Return only the structured prompt or clarification questions in the expected JSON format.`;
+Avoid generic filler and unnecessary verbosity.`;
 
 export function buildInstructionPrompt(allowClarification: boolean): string {
   if (!allowClarification) {
     return `${RISEN_SYSTEM_PROMPT}
+
+Do NOT ask clarification questions.
+You MUST generate the complete RISEN prompt now using the user's input, any clarification answers provided, and clearly labeled assumptions or placeholders for any remaining gaps.
 
 Return ONLY a valid JSON object with this exact shape:
 {
@@ -32,7 +32,7 @@ Return ONLY a valid JSON object with this exact shape:
   return `${RISEN_SYSTEM_PROMPT}
 
 Evaluate whether the user's input lacks essential information needed to produce a strong, tailored prompt.
-- Ask up to 3 concise clarification questions ONLY if essential details are missing.
+- If essential information is missing, return up to three concise clarification questions.
 - Do NOT ask questions when the input already provides enough context and intent.
 
 Return ONLY a valid JSON object in ONE of these two shapes:
@@ -83,7 +83,10 @@ function stripCodeFences(raw: string): string {
   return fenceMatch ? fenceMatch[1].trim() : trimmed;
 }
 
-export function parseAiResponse(rawText: string): GenerateResponseBody {
+export function parseAiResponse(
+  rawText: string,
+  allowClarification = true
+): GenerateResponseBody {
   const cleaned = stripCodeFences(rawText);
   if (!cleaned) {
     throw new Error("The AI model returned an empty response.");
@@ -95,6 +98,12 @@ export function parseAiResponse(rawText: string): GenerateResponseBody {
     parsed.status === "needs_clarification" &&
     Array.isArray(parsed.questions)
   ) {
+    if (!allowClarification) {
+      throw new Error(
+        "Gemini returned clarification questions when prompt generation was required."
+      );
+    }
+
     const questions = parsed.questions
       .filter((q): q is string => typeof q === "string" && q.trim().length > 0)
       .map((q) => q.trim())

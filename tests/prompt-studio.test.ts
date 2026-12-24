@@ -99,6 +99,48 @@ describe("RISEN prompt generation", () => {
       assert.match(skipped.prompt, /\*\*Narrowing\*\*/);
     }
   });
+
+  it("handles the two-step clarification-answer flow and forbids re-clarification when forceGenerate is active", () => {
+    // Step 1: vague input triggers clarification questions
+    const step1 = generateDemoResponse({ input: "Create a website for my gym." });
+    assert.equal(step1.status, "needs_clarification");
+    assert.ok(step1.status === "needs_clarification" && step1.questions.length === 3);
+
+    // Step 2: instruction prompt with allowClarification=false forbids further questions
+    const instruction = buildInstructionPrompt(false);
+    assert.match(instruction, /Do NOT ask clarification questions/i);
+
+    // Parser rejects needs_clarification when allowClarification is false
+    assert.throws(
+      () =>
+        parseAiResponse(
+          '{"status":"needs_clarification","questions":["Another question?"]}',
+          false
+        ),
+      /prompt generation was required/
+    );
+
+    // Answering clarifications and setting forceGenerate produces a generated RISEN prompt
+    const clarifications =
+      step1.status === "needs_clarification"
+        ? step1.questions.map((question, idx) => ({
+            question,
+            answer: `Answer ${idx + 1}`,
+          }))
+        : [];
+
+    const step2 = generateDemoResponse({
+      input: "Create a website for my gym.",
+      clarifications,
+      forceGenerate: true,
+    });
+    assert.equal(step2.status, "generated");
+    if (step2.status === "generated") {
+      assert.match(step2.prompt, /\*\*Role\*\*/);
+      assert.match(step2.prompt, /Answer 1/);
+      assert.match(step2.prompt, /Answer 2/);
+    }
+  });
 });
 
 describe("Saved prompt history", () => {
