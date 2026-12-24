@@ -216,10 +216,22 @@ export function StudioWorkspace({
           aria-label="Prompt composer"
           onClick={handleComposerOpen}
           onMouseEnter={() => {
-            if (!composerExpanded) setComposerExpanded(true);
+            if (
+              typeof window !== "undefined" &&
+              window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+              !composerExpanded
+            ) {
+              setComposerExpanded(true);
+            }
           }}
           onMouseLeave={() => {
-            if (!input.trim() && !isGenerating && !showOutputPanel) {
+            if (
+              typeof window !== "undefined" &&
+              window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+              !input.trim() &&
+              !isGenerating &&
+              !showOutputPanel
+            ) {
               setFocusOnExpand(false);
               setComposerExpanded(false);
               if (document.activeElement === inputRef.current) {
@@ -227,7 +239,7 @@ export function StudioWorkspace({
               }
             }
           }}
-          className={`glass-composer w-full flex flex-col transition-all duration-300 ease-out overflow-hidden ${
+          className={`glass-composer relative z-20 pointer-events-auto touch-manipulation w-full flex flex-col transition-all duration-300 ease-out overflow-hidden ${
             showOutputPanel
               ? "lg:w-[44%] rounded-[22px] sm:rounded-[24px] min-h-[145px] lg:min-h-0 lg:h-full"
               : isExpanded
@@ -312,7 +324,7 @@ export function StudioWorkspace({
                     }}
                     disabled={!input.trim() || isGenerating}
                     aria-label="Generate Prompt"
-                    className="apple-focus inline-flex items-center justify-center gap-1.5 rounded-full h-9 px-4 text-[13px] font-medium text-white active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                    className="apple-focus touch-manipulation cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-full h-11 sm:h-9 px-5 sm:px-4 text-[13.5px] sm:text-[13px] font-medium text-white active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                     style={{ backgroundColor: "var(--accent-color)" }}
                   >
                     {isGenerating ? (
@@ -348,7 +360,7 @@ export function StudioWorkspace({
                   handleComposerOpen();
                 }}
                 aria-label="Open prompt editor"
-                className="apple-focus flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white active:scale-95 transition-all hover:opacity-90"
+                className="apple-focus touch-manipulation cursor-pointer flex h-11 w-11 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full text-white active:scale-95 transition-all hover:opacity-90"
                 style={{ backgroundColor: "var(--accent-color)" }}
               >
                 <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">

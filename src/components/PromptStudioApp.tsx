@@ -471,7 +471,7 @@ export function PromptStudioApp() {
       {/* Layer 3: Crisp mountain peak foreground cutout */}
       {activeSection === "studio" && (
         <img
-          src="/images/mountain-peak-cutout.png"
+          src="/images/mountain-peak-cutout.webp"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 z-[3] h-full w-full object-cover object-center select-none pointer-events-none"
