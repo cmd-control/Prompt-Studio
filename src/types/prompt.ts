@@ -52,4 +52,6 @@ export interface ApiConfigStatus {
   configured: boolean;
   model: string;
   provider: string;
+  supabaseConfigured?: boolean;
+  missingSupabaseEnv?: string[];
 }

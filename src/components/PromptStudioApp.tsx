@@ -1,22 +1,35 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import type { User } from "@supabase/supabase-js";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AuthGate } from "@/components/AuthGate";
 import { HistoryView } from "@/components/HistoryView";
+import { LocalImportBanner } from "@/components/LocalImportBanner";
 import { SettingsView } from "@/components/SettingsView";
 import { Sidebar } from "@/components/Sidebar";
 import { StudioWorkspace } from "@/components/StudioWorkspace";
 import {
-  createSavedPromptRecord,
   DEFAULT_SETTINGS,
-  deleteSavedPrompt,
+  HISTORY_STORAGE_KEY,
   loadHistory,
-  loadSettings,
-  renameSavedPrompt,
-  saveHistory,
-  saveSettings,
-  toggleFavoritePrompt,
-  upsertSavedPrompt,
 } from "@/lib/storage";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import {
+  getMissingSupabaseEnvVars,
+  isSupabaseConfigured,
+} from "@/lib/supabase/env";
+import {
+  createUserPrompt,
+  deleteAllUserPrompts,
+  deleteUserPrompt,
+  fetchUserSettings,
+  importLocalPromptsToSupabase,
+  listUserPrompts,
+  renameUserPrompt,
+  toggleUserPromptFavorite,
+  updateUserPrompt,
+  upsertUserSettings,
+} from "@/lib/supabase/prompts";
 import type {
   ApiConfigStatus,
   AppSettings,
@@ -26,20 +39,41 @@ import type {
   SavedPrompt,
 } from "@/types/prompt";
 
-function getInitials(name?: string): string {
+function getInitials(name?: string, email?: string | null): string {
   const cleaned = (name ?? "").trim();
-  if (!cleaned) return "YN";
-  const parts = cleaned.split(/\s+/).filter(Boolean);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  if (cleaned) {
+    const parts = cleaned.split(/\s+/).filter(Boolean);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  }
+  if (email) {
+    return email.slice(0, 2).toUpperCase();
+  }
+  return "YN";
 }
 
 export function PromptStudioApp() {
+  const supabaseConfigured = isSupabaseConfigured();
+  const missingSupabaseEnv = useMemo(
+    () => (supabaseConfigured ? [] : getMissingSupabaseEnvVars()),
+    [supabaseConfigured]
+  );
+
+  const [authLoading, setAuthLoading] = useState(supabaseConfigured);
+  const [user, setUser] = useState<User | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+
   const [activeSection, setActiveSection] = useState<NavSection>("studio");
   const [history, setHistory] = useState<SavedPrompt[]>([]);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [apiConfig, setApiConfig] = useState<ApiConfigStatus | null>(null);
-  const [hydrated, setHydrated] = useState(false);
+  const [dataError, setDataError] = useState<string | null>(null);
+
+  // One-time localStorage import state
+  const [localPromptsToImport, setLocalPromptsToImport] = useState<SavedPrompt[]>([]);
+  const [importDismissed, setImportDismissed] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
 
   // Studio workspace state
   const [input, setInput] = useState("");
@@ -52,11 +86,42 @@ export function PromptStudioApp() {
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
 
+  const sessionVersionRef = useRef(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  const resetUserWorkspaceState = useCallback(() => {
+    sessionVersionRef.current += 1;
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    setHistory([]);
+    setSettings(DEFAULT_SETTINGS);
+    setInput("");
+    setGeneratedPrompt("");
+    setClarifications([]);
+    setActiveSavedId(null);
+    setOutputVisible(false);
+    setError(null);
+    setErrorCode(null);
+    setDataError(null);
+    setFallbackNotice(null);
+    setLocalPromptsToImport([]);
+    setImportDismissed(false);
+    setImportError(null);
+    setActiveSection("studio");
+  }, []);
+
+  // Load server AI config status & check URL auth error
   useEffect(() => {
     const frameId = requestAnimationFrame(() => {
-      setHistory(loadHistory());
-      setSettings(loadSettings());
-      setHydrated(true);
+      const params = new URLSearchParams(window.location.search);
+      const urlAuthError = params.get("auth_error");
+      if (urlAuthError === "link_expired_or_invalid") {
+        setAuthError("The sign-in link is invalid or has expired. Please try again.");
+        window.history.replaceState({}, "", window.location.pathname);
+      } else if (urlAuthError === "supabase_not_configured") {
+        setAuthError("Supabase is not configured on the server.");
+        window.history.replaceState({}, "", window.location.pathname);
+      }
     });
 
     fetch("/api/config")
@@ -69,15 +134,111 @@ export function PromptStudioApp() {
           configured: false,
           model: "gemini-3.5-flash-lite",
           provider: "Google Gemini",
+          supabaseConfigured,
+          missingSupabaseEnv,
         });
       });
 
     return () => cancelAnimationFrame(frameId);
-  }, []);
+  }, [supabaseConfigured, missingSupabaseEnv]);
 
+  // Load signed-in user's prompts and settings from Supabase
+  const loadCloudData = useCallback(
+    async (signedInUser: User) => {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+
+      const version = ++sessionVersionRef.current;
+      setDataError(null);
+
+      try {
+        const [prompts, cloudSettings] = await Promise.all([
+          listUserPrompts(supabase),
+          fetchUserSettings(supabase, signedInUser.id),
+        ]);
+
+        if (sessionVersionRef.current !== version) return;
+
+        setHistory(prompts);
+        setSettings(cloudSettings ?? DEFAULT_SETTINGS);
+
+        // Detect existing browser localStorage prompts for optional one-time import
+        const localItems = loadHistory();
+        if (localItems.length > 0) {
+          setLocalPromptsToImport(localItems);
+          setImportDismissed(false);
+        }
+      } catch (err) {
+        if (sessionVersionRef.current !== version) return;
+        setDataError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load your cloud workspace data."
+        );
+      }
+    },
+    []
+  );
+
+  // Initialize and subscribe to Supabase Auth state
   useEffect(() => {
-    if (!hydrated) return;
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      const frameId = requestAnimationFrame(() => setAuthLoading(false));
+      return () => cancelAnimationFrame(frameId);
+    }
 
+    let active = true;
+
+    supabase.auth
+      .getUser()
+      .then(({ data, error: getUserError }) => {
+        if (!active) return;
+        if (getUserError || !data.user) {
+          setUser(null);
+          setAuthLoading(false);
+          return;
+        }
+        setUser(data.user);
+        setAuthLoading(false);
+        void loadCloudData(data.user);
+      })
+      .catch(() => {
+        if (!active) return;
+        setUser(null);
+        setAuthLoading(false);
+      });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      const nextUser = session?.user ?? null;
+
+      setUser((prev) => {
+        if (prev?.id && prev.id !== nextUser?.id) {
+          resetUserWorkspaceState();
+        }
+        return nextUser;
+      });
+
+      if (nextUser) {
+        setAuthError(null);
+        void loadCloudData(nextUser);
+      } else {
+        resetUserWorkspaceState();
+      }
+      setAuthLoading(false);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [loadCloudData, resetUserWorkspaceState]);
+
+  // Apply light/dark theme to <html>
+  useEffect(() => {
     const root = document.documentElement;
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -91,7 +252,7 @@ export function PromptStudioApp() {
     applyTheme();
     mediaQuery.addEventListener("change", applyTheme);
     return () => mediaQuery.removeEventListener("change", applyTheme);
-  }, [settings.theme, hydrated]);
+  }, [settings.theme]);
 
   const favoritesCount = useMemo(
     () => history.filter((item) => item.isFavorite).length,
@@ -99,20 +260,72 @@ export function PromptStudioApp() {
   );
 
   const displayName = (settings.displayName ?? "").trim() || "Your Name";
-  const initials = getInitials(settings.displayName);
+  const initials = getInitials(settings.displayName, user?.email);
 
-  const updateSettings = (next: AppSettings) => {
+  const updateSettings = async (next: AppSettings) => {
     setSettings(next);
-    saveSettings(next);
     if (next.demoMode && errorCode === "API_KEY_MISSING") {
       setError(null);
       setErrorCode(null);
     }
+
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !user) return;
+
+    const version = sessionVersionRef.current;
+    try {
+      const saved = await upsertUserSettings(supabase, user.id, next);
+      if (sessionVersionRef.current === version) {
+        setSettings(saved);
+      }
+    } catch (err) {
+      if (sessionVersionRef.current === version) {
+        setDataError(
+          err instanceof Error ? err.message : "Unable to save settings."
+        );
+      }
+    }
   };
 
-  const updateHistory = (next: SavedPrompt[]) => {
-    setHistory(next);
-    saveHistory(next);
+  const handleSignOut = async () => {
+    const supabase = getSupabaseBrowserClient();
+    resetUserWorkspaceState();
+    setUser(null);
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+  };
+
+  const handleConfirmImport = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !user || localPromptsToImport.length === 0) return;
+
+    const version = sessionVersionRef.current;
+    setIsImporting(true);
+    setImportError(null);
+
+    try {
+      await importLocalPromptsToSupabase(supabase, user.id, localPromptsToImport);
+      const refreshed = await listUserPrompts(supabase);
+      if (sessionVersionRef.current !== version) return;
+
+      // Clear localStorage ONLY after Supabase confirms success
+      window.localStorage.removeItem(HISTORY_STORAGE_KEY);
+      setHistory(refreshed);
+      setLocalPromptsToImport([]);
+      setImportDismissed(false);
+    } catch (err) {
+      if (sessionVersionRef.current !== version) return;
+      setImportError(
+        err instanceof Error
+          ? err.message
+          : "Import failed. Please try again."
+      );
+    } finally {
+      if (sessionVersionRef.current === version) {
+        setIsImporting(false);
+      }
+    }
   };
 
   const handleGenerate = async (options?: {
@@ -121,7 +334,12 @@ export function PromptStudioApp() {
     forceGenerate?: boolean;
   }) => {
     const trimmed = input.trim();
-    if (!trimmed) return;
+    if (!trimmed || !user) return;
+
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    const version = sessionVersionRef.current;
 
     setIsGenerating(true);
     setError(null);
@@ -132,6 +350,7 @@ export function PromptStudioApp() {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           input: trimmed,
           clarifications: options?.clarifications,
@@ -144,6 +363,8 @@ export function PromptStudioApp() {
       const data = (await response.json()) as
         | GenerateResponseBody
         | { error?: string; code?: string };
+
+      if (sessionVersionRef.current !== version) return;
 
       if (!response.ok) {
         const errData = data as { error?: string; code?: string };
@@ -162,11 +383,15 @@ export function PromptStudioApp() {
         setOutputVisible(true);
         setActiveSavedId(null);
       }
-    } catch {
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      if (sessionVersionRef.current !== version) return;
       setError("Network error while generating prompt. Please try again.");
       setErrorCode("NETWORK_ERROR");
     } finally {
-      setIsGenerating(false);
+      if (sessionVersionRef.current === version) {
+        setIsGenerating(false);
+      }
     }
   };
 
@@ -179,30 +404,41 @@ export function PromptStudioApp() {
     setActiveSavedId(null);
   };
 
-  const handleSave = () => {
-    if (!generatedPrompt.trim()) return;
-    const existing = activeSavedId
-      ? history.find((item) => item.id === activeSavedId)
-      : undefined;
+  const handleSave = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !user || !generatedPrompt.trim()) return;
 
-    if (existing) {
-      const updated = upsertSavedPrompt(history, {
-        ...existing,
-        originalInput: input,
+    const version = sessionVersionRef.current;
+    setDataError(null);
+
+    try {
+      if (activeSavedId) {
+        const updated = await updateUserPrompt(supabase, {
+          id: activeSavedId,
+          originalInput: input || "Custom Prompt",
+          generatedPrompt,
+          clarifications: clarifications.length ? clarifications : undefined,
+        });
+        if (sessionVersionRef.current !== version) return;
+        setHistory((prev) =>
+          prev.map((item) => (item.id === updated.id ? updated : item))
+        );
+        return;
+      }
+
+      const created = await createUserPrompt(supabase, {
+        userId: user.id,
+        originalInput: input || "Custom Prompt",
         generatedPrompt,
-        clarifications: clarifications.length ? clarifications : undefined,
+        clarifications,
       });
-      updateHistory(updated);
-      return;
+      if (sessionVersionRef.current !== version) return;
+      setActiveSavedId(created.id);
+      setHistory((prev) => [created, ...prev]);
+    } catch (err) {
+      if (sessionVersionRef.current !== version) return;
+      setDataError(err instanceof Error ? err.message : "Unable to save prompt.");
     }
-
-    const record = createSavedPromptRecord({
-      originalInput: input || "Custom Prompt",
-      generatedPrompt,
-      clarifications,
-    });
-    setActiveSavedId(record.id);
-    updateHistory(upsertSavedPrompt(history, record));
   };
 
   const handleOpenPrompt = (item: SavedPrompt) => {
@@ -216,27 +452,98 @@ export function PromptStudioApp() {
     setActiveSection("studio");
   };
 
-  const handleToggleFavorite = (id: string) => {
-    updateHistory(toggleFavoritePrompt(history, id));
-  };
+  const handleToggleFavorite = async (id: string) => {
+    const supabase = getSupabaseBrowserClient();
+    const target = history.find((item) => item.id === id);
+    if (!supabase || !user || !target) return;
 
-  const handleRenamePrompt = (id: string, title: string) => {
-    updateHistory(renameSavedPrompt(history, id, title));
-  };
+    const nextFavorite = !target.isFavorite;
+    const version = sessionVersionRef.current;
+    setHistory((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, isFavorite: nextFavorite } : item
+      )
+    );
 
-  const handleDeletePrompt = (id: string) => {
-    if (activeSavedId === id) {
-      setActiveSavedId(null);
+    try {
+      const updated = await toggleUserPromptFavorite(supabase, id, nextFavorite);
+      if (sessionVersionRef.current !== version) return;
+      setHistory((prev) =>
+        prev.map((item) => (item.id === updated.id ? updated : item))
+      );
+    } catch (err) {
+      if (sessionVersionRef.current !== version) return;
+      setHistory((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, isFavorite: target.isFavorite } : item
+        )
+      );
+      setDataError(
+        err instanceof Error ? err.message : "Unable to update favorite status."
+      );
     }
-    updateHistory(deleteSavedPrompt(history, id));
   };
 
-  const handleClearHistory = () => {
-    setActiveSavedId(null);
-    updateHistory([]);
+  const handleRenamePrompt = async (id: string, title: string) => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !user || !title.trim()) return;
+
+    const version = sessionVersionRef.current;
+    try {
+      const updated = await renameUserPrompt(supabase, id, title);
+      if (sessionVersionRef.current !== version) return;
+      setHistory((prev) =>
+        prev.map((item) => (item.id === updated.id ? updated : item))
+      );
+    } catch (err) {
+      if (sessionVersionRef.current !== version) return;
+      setDataError(
+        err instanceof Error ? err.message : "Unable to rename prompt."
+      );
+    }
   };
 
-  const statusText = settings.demoMode
+  const handleDeletePrompt = async (id: string) => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !user) return;
+
+    const version = sessionVersionRef.current;
+    try {
+      await deleteUserPrompt(supabase, id);
+      if (sessionVersionRef.current !== version) return;
+      if (activeSavedId === id) {
+        setActiveSavedId(null);
+      }
+      setHistory((prev) => prev.filter((item) => item.id !== id));
+    } catch (err) {
+      if (sessionVersionRef.current !== version) return;
+      setDataError(
+        err instanceof Error ? err.message : "Unable to delete prompt."
+      );
+    }
+  };
+
+  const handleClearHistory = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !user) return;
+
+    const version = sessionVersionRef.current;
+    try {
+      await deleteAllUserPrompts(supabase, user.id);
+      if (sessionVersionRef.current !== version) return;
+      setActiveSavedId(null);
+      setHistory([]);
+    } catch (err) {
+      if (sessionVersionRef.current !== version) return;
+      setDataError(
+        err instanceof Error ? err.message : "Unable to clear saved prompts."
+      );
+    }
+  };
+
+  const statusText = !supabaseConfigured
+    ? "Supabase not configured"
+    : settings.demoMode
     ? "Demo Mode"
     : apiConfig === null
     ? "Checking Gemini…"
@@ -244,11 +551,15 @@ export function PromptStudioApp() {
     ? "Gemini connected"
     : "Gemini not configured";
 
-  const statusColor = settings.demoMode
+  const statusColor = !supabaseConfigured
+    ? "var(--label-tertiary)"
+    : settings.demoMode
     ? "var(--lavender-mist)"
     : apiConfig?.configured
     ? "var(--success-color)"
     : "var(--label-tertiary)";
+
+  const showProtectedApp = supabaseConfigured && !authLoading && user !== null;
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden">
@@ -261,7 +572,7 @@ export function PromptStudioApp() {
       />
 
       {/* Layer 2: Hero typography — wider, larger, always above both boxes */}
-      {activeSection === "studio" && (
+      {showProtectedApp && activeSection === "studio" && (
         <div
           className={`pointer-events-none select-none absolute inset-x-0 z-[2] flex justify-center px-4 md:pl-20 md:pr-8 transition-all duration-300 ${
             outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
@@ -270,7 +581,6 @@ export function PromptStudioApp() {
           }`}
         >
           <div className="relative inline-block text-center max-w-6xl w-full">
-            {/* Back atmospheric echo layer — pale blue-white, soft blur, downward offset */}
             <span
               aria-hidden="true"
               className={`font-display block font-semibold tracking-[0.015em] leading-[1.03] origin-center scale-x-[1.05] transition-all duration-300 ${
@@ -289,7 +599,6 @@ export function PromptStudioApp() {
               Prompt Engineer
             </span>
 
-            {/* Mid frosted-blur layer — dreamy blurry font edge like reference */}
             <span
               aria-hidden="true"
               className={`font-display absolute inset-0 font-semibold tracking-[0.015em] leading-[1.03] origin-center scale-x-[1.05] transition-all duration-300 ${
@@ -307,7 +616,6 @@ export function PromptStudioApp() {
               Prompt Engineer
             </span>
 
-            {/* Front translucent soft-focus readable layer */}
             <h1
               className={`font-display absolute inset-0 font-semibold tracking-[0.015em] leading-[1.03] origin-center scale-x-[1.05] transition-all duration-300 ${
                 outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
@@ -328,8 +636,8 @@ export function PromptStudioApp() {
         </div>
       )}
 
-      {/* Layer 3: Crisp mountain peak foreground cutout (overlaps IN FRONT of lower hero text) */}
-      {activeSection === "studio" && (
+      {/* Layer 3: Crisp mountain peak foreground cutout */}
+      {showProtectedApp && activeSection === "studio" && (
         <img
           src="/images/mountain-peak-cutout.png"
           alt=""
@@ -338,7 +646,7 @@ export function PromptStudioApp() {
         />
       )}
 
-      {/* Layer 4: Minimal atmospheric scrim so image stays crisp & unblurred */}
+      {/* Layer 4: Minimal atmospheric scrim */}
       <div
         aria-hidden="true"
         className="absolute inset-0 z-[4] pointer-events-none transition-opacity duration-300"
@@ -348,10 +656,11 @@ export function PromptStudioApp() {
       {/* Floating top bar */}
       <header className="animate-bar-entrance fixed top-4 left-4 right-4 z-30 flex justify-center pointer-events-none">
         <div className="glass-bar pointer-events-auto w-full max-w-5xl rounded-full px-3 sm:px-4 h-12 flex items-center justify-between gap-3">
-          {/* Left: Personal workspace identity */}
           <button
             type="button"
-            onClick={() => setActiveSection("settings")}
+            onClick={() => {
+              if (showProtectedApp) setActiveSection("settings");
+            }}
             className="apple-focus flex items-center gap-2.5 rounded-full pr-2 py-0.5 text-left hover:opacity-85 transition-opacity min-w-0"
           >
             <span
@@ -374,7 +683,6 @@ export function PromptStudioApp() {
             </span>
           </button>
 
-          {/* Right: Private workspace, RISEN enabled, Gemini status */}
           <div className="flex items-center gap-3 text-[11.5px] shrink-0">
             <span className="hidden md:inline text-secondary">
               Private workspace
@@ -404,73 +712,134 @@ export function PromptStudioApp() {
         </div>
       </header>
 
-      {/* Four separate floating circular navigation buttons */}
-      <Sidebar
-        activeSection={activeSection}
-        onSelect={setActiveSection}
-        historyCount={history.length}
-        favoritesCount={favoritesCount}
-      />
+      {/* Four separate floating circular navigation buttons (signed-in only) */}
+      {showProtectedApp && (
+        <Sidebar
+          activeSection={activeSection}
+          onSelect={setActiveSection}
+          historyCount={history.length}
+          favoritesCount={favoritesCount}
+        />
+      )}
 
-      {/* Active view inside locked 100dvh viewport */}
+      {/* Active view */}
       <main className="relative z-10 h-full w-full overflow-hidden">
-        {activeSection === "studio" && (
-          <StudioWorkspace
-            input={input}
-            onInputChange={(val) => {
-              setInput(val);
-            }}
-            generatedPrompt={generatedPrompt}
-            onGeneratedPromptChange={setGeneratedPrompt}
-            clarifications={clarifications}
-            isGenerating={isGenerating}
-            error={error}
-            errorCode={errorCode}
-            fallbackNotice={fallbackNotice}
-            apiConfig={apiConfig}
-            demoMode={settings.demoMode}
-            isSaved={activeSavedId !== null}
-            outputVisible={outputVisible}
-            onToggleOutputVisible={setOutputVisible}
-            onGenerate={handleGenerate}
-            onClearInput={handleClearInput}
-            onSave={handleSave}
-            onEnableDemoMode={() =>
-              updateSettings({ ...settings, demoMode: true })
-            }
-            onOpenSettings={() => setActiveSection("settings")}
+        {!supabaseConfigured ? (
+          <AuthGate
+            supabaseConfigured={false}
+            missingEnvVars={missingSupabaseEnv}
+            initialAuthError={authError}
           />
-        )}
+        ) : authLoading ? (
+          <div className="h-full w-full flex items-center justify-center">
+            <div className="glass-panel rounded-full px-5 py-2.5 flex items-center gap-2.5 text-[13px] font-medium text-primary">
+              <span
+                className="w-3.5 h-3.5 rounded-full border-2 border-t-transparent animate-spin"
+                style={{ borderColor: "var(--accent-color)", borderTopColor: "transparent" }}
+                aria-hidden="true"
+              />
+              <span>Checking session…</span>
+            </div>
+          </div>
+        ) : !user ? (
+          <AuthGate
+            supabaseConfigured={true}
+            missingEnvVars={[]}
+            initialAuthError={authError}
+          />
+        ) : (
+          <>
+            {dataError && (
+              <div
+                role="alert"
+                className="glass-bar fixed top-20 left-1/2 -translate-x-1/2 z-40 rounded-full px-4 py-1.5 flex items-center gap-3 text-[12.5px] font-medium max-w-[calc(100%-2rem)]"
+                style={{
+                  borderColor: "var(--destructive-color)",
+                  color: "var(--destructive-color)",
+                }}
+              >
+                <span className="truncate">{dataError}</span>
+                <button
+                  type="button"
+                  onClick={() => setDataError(null)}
+                  aria-label="Dismiss error"
+                  className="text-secondary hover:text-primary shrink-0"
+                >
+                  ×
+                </button>
+              </div>
+            )}
 
-        {activeSection === "history" && (
-          <HistoryView
-            items={history}
-            onOpenPrompt={handleOpenPrompt}
-            onToggleFavorite={handleToggleFavorite}
-            onRenamePrompt={handleRenamePrompt}
-            onDeletePrompt={handleDeletePrompt}
-          />
-        )}
+            {activeSection === "studio" && (
+              <StudioWorkspace
+                input={input}
+                onInputChange={(val) => setInput(val)}
+                generatedPrompt={generatedPrompt}
+                onGeneratedPromptChange={setGeneratedPrompt}
+                clarifications={clarifications}
+                isGenerating={isGenerating}
+                error={error}
+                errorCode={errorCode}
+                fallbackNotice={fallbackNotice}
+                apiConfig={apiConfig}
+                demoMode={settings.demoMode}
+                isSaved={activeSavedId !== null}
+                outputVisible={outputVisible}
+                onToggleOutputVisible={setOutputVisible}
+                onGenerate={handleGenerate}
+                onClearInput={handleClearInput}
+                onSave={() => void handleSave()}
+                onEnableDemoMode={() =>
+                  void updateSettings({ ...settings, demoMode: true })
+                }
+                onOpenSettings={() => setActiveSection("settings")}
+              />
+            )}
 
-        {activeSection === "favorites" && (
-          <HistoryView
-            items={history}
-            favoritesOnly
-            onOpenPrompt={handleOpenPrompt}
-            onToggleFavorite={handleToggleFavorite}
-            onRenamePrompt={handleRenamePrompt}
-            onDeletePrompt={handleDeletePrompt}
-          />
-        )}
+            {activeSection === "history" && (
+              <HistoryView
+                items={history}
+                onOpenPrompt={handleOpenPrompt}
+                onToggleFavorite={(id) => void handleToggleFavorite(id)}
+                onRenamePrompt={(id, title) => void handleRenamePrompt(id, title)}
+                onDeletePrompt={(id) => void handleDeletePrompt(id)}
+              />
+            )}
 
-        {activeSection === "settings" && (
-          <SettingsView
-            settings={settings}
-            onUpdateSettings={updateSettings}
-            apiConfig={apiConfig}
-            historyCount={history.length}
-            onClearHistory={handleClearHistory}
-          />
+            {activeSection === "favorites" && (
+              <HistoryView
+                items={history}
+                favoritesOnly
+                onOpenPrompt={handleOpenPrompt}
+                onToggleFavorite={(id) => void handleToggleFavorite(id)}
+                onRenamePrompt={(id, title) => void handleRenamePrompt(id, title)}
+                onDeletePrompt={(id) => void handleDeletePrompt(id)}
+              />
+            )}
+
+            {activeSection === "settings" && (
+              <SettingsView
+                settings={settings}
+                onUpdateSettings={(next) => void updateSettings(next)}
+                apiConfig={apiConfig}
+                historyCount={history.length}
+                userEmail={user.email ?? null}
+                supabaseConfigured={supabaseConfigured}
+                onSignOut={() => void handleSignOut()}
+                onClearHistory={() => void handleClearHistory()}
+              />
+            )}
+
+            {localPromptsToImport.length > 0 && !importDismissed && (
+              <LocalImportBanner
+                count={localPromptsToImport.length}
+                importing={isImporting}
+                error={importError}
+                onConfirmImport={() => void handleConfirmImport()}
+                onDismiss={() => setImportDismissed(true)}
+              />
+            )}
+          </>
         )}
       </main>
     </div>

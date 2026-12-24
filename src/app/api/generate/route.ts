@@ -2,6 +2,7 @@ import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { resolveGeminiModel } from "@/app/api/config/route";
 import { generateDemoResponse } from "@/lib/demo-generator";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   buildInstructionPrompt,
   buildUserMessage,
@@ -133,6 +134,34 @@ export async function POST(request: Request) {
         error: `Input is too long (maximum ${MAX_INPUT_LENGTH.toLocaleString()} characters).`,
       },
       { status: 400 }
+    );
+  }
+
+  // Verify Supabase configuration and authenticated user on the server
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return NextResponse.json(
+      {
+        error:
+          "Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local and restart the server.",
+        code: "SUPABASE_NOT_CONFIGURED",
+      },
+      { status: 503 }
+    );
+  }
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return NextResponse.json(
+      {
+        error: "Your session is missing or expired. Please sign in to generate prompts.",
+        code: "UNAUTHORIZED",
+      },
+      { status: 401 }
     );
   }
 

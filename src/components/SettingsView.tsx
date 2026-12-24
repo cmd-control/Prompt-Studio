@@ -8,6 +8,9 @@ interface SettingsViewProps {
   onUpdateSettings: (next: AppSettings) => void;
   apiConfig: ApiConfigStatus | null;
   historyCount: number;
+  userEmail: string | null;
+  supabaseConfigured: boolean;
+  onSignOut: () => void;
   onClearHistory: () => void;
 }
 
@@ -22,6 +25,9 @@ export function SettingsView({
   onUpdateSettings,
   apiConfig,
   historyCount,
+  userEmail,
+  supabaseConfigured,
+  onSignOut,
   onClearHistory,
 }: SettingsViewProps) {
   const [confirmClear, setConfirmClear] = useState(false);
@@ -48,8 +54,30 @@ export function SettingsView({
           className="flex-1 overflow-y-auto soft-scroll divide-y"
           style={{ borderColor: "var(--glass-border-subtle)" }}
         >
-          {/* Personal Workspace Name */}
+          {/* Account & Session */}
           <div className="px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-[14px] font-medium text-primary">Account</h2>
+              <p className="mt-0.5 text-[12.5px] text-secondary truncate">
+                {userEmail ?? "Signed in"} ·{" "}
+                {supabaseConfigured ? "Supabase connected" : "Supabase not configured"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="apple-focus self-start sm:self-auto rounded-full px-3.5 py-1.5 text-[12.5px] font-medium text-primary border hover:bg-[var(--hover-bg)] transition-colors"
+              style={{ borderColor: "var(--glass-border-subtle)" }}
+            >
+              Sign Out
+            </button>
+          </div>
+
+          {/* Personal Workspace Name */}
+          <div
+            className="px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+            style={{ borderColor: "var(--glass-border-subtle)" }}
+          >
             <div>
               <h2 className="text-[14px] font-medium text-primary">Workspace Name</h2>
               <p className="mt-0.5 text-[12.5px] text-secondary">
@@ -217,8 +245,8 @@ export function SettingsView({
               </h2>
               <p className="mt-0.5 text-[12.5px] text-secondary">
                 {historyCount === 0
-                  ? "No prompts saved in this browser."
-                  : `${historyCount} saved ${historyCount === 1 ? "prompt" : "prompts"} stored locally.`}
+                  ? "No prompts saved in your account."
+                  : `${historyCount} saved ${historyCount === 1 ? "prompt" : "prompts"} synced to Supabase.`}
               </p>
             </div>
             {historyCount > 0 && (
