@@ -157,10 +157,7 @@ export function SettingsView({
             )}
 
             {apiConfig && !apiConfig.configured && (
-              <div
-                className="rounded-2xl border px-3.5 py-2.5 text-[12.5px] text-secondary bg-white/45 dark:bg-black/20 space-y-1"
-                style={{ borderColor: "var(--glass-border-subtle)" }}
-              >
+              <div className="glass-sub rounded-2xl px-3.5 py-2.5 text-[12.5px] text-secondary space-y-1">
                 <p className="text-primary font-medium">Setup instructions</p>
                 <p>
                   Copy <code className="font-mono text-[11.5px]">.env.example</code> to{" "}

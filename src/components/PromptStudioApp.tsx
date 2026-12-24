@@ -272,17 +272,17 @@ export function PromptStudioApp() {
         <div
           className={`pointer-events-none select-none absolute inset-x-0 z-[2] flex justify-center px-6 md:pl-20 md:pr-8 transition-all duration-300 ${
             outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-              ? "top-[12%] md:top-[13%]"
-              : "top-[15%] md:top-[17%]"
+              ? "top-[16%] md:top-[17%]"
+              : "top-[20%] md:top-[22%]"
           }`}
         >
           <div className="relative inline-block text-center max-w-5xl">
             {/* Back atmospheric echo layer — pale blue-white, soft blur, downward offset */}
             <span
               aria-hidden="true"
-              className="font-display block font-semibold tracking-[-0.03em] leading-[1.02] text-[clamp(2.4rem,6.2vw,5.4rem)]"
+              className="font-display block font-semibold tracking-[-0.03em] leading-[1.02] text-[clamp(2.3rem,6vw,5.25rem)]"
               style={{
-                color: "rgba(218, 234, 255, 0.58)",
+                color: "rgba(222, 232, 250, 0.62)",
                 filter: "blur(16px)",
                 transform: "translateY(10px)",
               }}
@@ -295,9 +295,9 @@ export function PromptStudioApp() {
             {/* Mid frosted-blur layer — dreamy blurry font edge like reference */}
             <span
               aria-hidden="true"
-              className="font-display absolute inset-0 font-semibold tracking-[-0.03em] leading-[1.02] text-[clamp(2.4rem,6.2vw,5.4rem)]"
+              className="font-display absolute inset-0 font-semibold tracking-[-0.03em] leading-[1.02] text-[clamp(2.3rem,6vw,5.25rem)]"
               style={{
-                color: "rgba(255, 255, 255, 0.5)",
+                color: "rgba(255, 255, 255, 0.56)",
                 filter: "blur(2.8px)",
               }}
             >
@@ -308,11 +308,11 @@ export function PromptStudioApp() {
 
             {/* Front translucent soft-focus readable layer */}
             <h1
-              className="font-display absolute inset-0 font-semibold tracking-[-0.03em] leading-[1.02] text-[clamp(2.4rem,6.2vw,5.4rem)]"
+              className="font-display absolute inset-0 font-semibold tracking-[-0.03em] leading-[1.02] text-[clamp(2.3rem,6vw,5.25rem)]"
               style={{
-                color: "rgba(250, 248, 244, 0.84)",
+                color: "rgba(252, 250, 248, 0.9)",
                 filter: "blur(0.45px)",
-                textShadow: "0 2px 20px rgba(18, 28, 42, 0.28)",
+                textShadow: "0 2px 24px rgba(38, 48, 72, 0.24)",
               }}
             >
               Your Personal AI

@@ -149,17 +149,17 @@ export function StudioWorkspace({
   };
 
   return (
-    <div className="h-full w-full flex flex-col justify-end items-center px-4 sm:px-8 md:pl-20 md:pr-8 pt-20 pb-20 md:pt-20 md:pb-10 overflow-hidden">
-      {/* Supporting line resting cleanly over the crisp mountain foothills */}
+    <div className="h-full w-full flex flex-col justify-center items-center px-4 sm:px-8 md:pl-20 md:pr-8 pt-[24vh] md:pt-[22vh] pb-20 md:pb-8 overflow-hidden">
+      {/* Supporting line resting cleanly near the hero fonts and peaks */}
       <p
         className={`w-full max-w-5xl text-center font-normal tracking-[-0.01em] transition-all duration-300 ${
           showOutputPanel
             ? "mb-3 text-[13.5px] md:text-[14.5px]"
-            : "mb-5 text-[14.5px] md:text-[16.5px]"
+            : "mb-4 text-[14.5px] md:text-[16.5px]"
         }`}
         style={{
-          color: "rgba(250, 247, 242, 0.94)",
-          textShadow: "0 1px 12px rgba(10, 14, 20, 0.72)",
+          color: "rgba(252, 250, 246, 0.96)",
+          textShadow: "0 1px 14px rgba(16, 22, 34, 0.68)",
         }}
       >
         Turn unfinished thoughts into precise prompts that get better results.
@@ -294,15 +294,9 @@ export function StudioWorkspace({
                 }`}
               />
 
-              {/* Clarification Questions (compact, internally scrollable) */}
+              {/* Clarification Questions (compact, frosted blurry, internally scrollable) */}
               {pendingQuestions.length > 0 && (
-                <div
-                  className="mx-4 mb-2 rounded-2xl border p-3 space-y-2 max-h-[155px] overflow-y-auto soft-scroll animate-fade-soft"
-                  style={{
-                    backgroundColor: "var(--glass-ivory)",
-                    borderColor: "var(--glass-border-subtle)",
-                  }}
-                >
+                <div className="glass-sub mx-4 mb-2 rounded-2xl p-3 space-y-2 max-h-[155px] overflow-y-auto soft-scroll animate-fade-soft">
                   <div className="text-[12px] font-semibold text-primary">
                     Quick questions to sharpen your prompt
                   </div>
