@@ -415,13 +415,13 @@ export function PromptStudioApp() {
           <div className="hero-interactive-mobile relative inline-block text-center max-w-7xl w-full pointer-events-auto md:pointer-events-none active:scale-[1.03] transition-transform duration-200">
             <span
               aria-hidden="true"
-              className={`font-display block font-bold md:font-semibold tracking-[0.025em] md:tracking-[0.028em] origin-center translate-y-2 transition-all duration-300 blur-[10px] md:blur-[15px] ${
+              className={`font-display block font-extrabold md:font-semibold tracking-[0.035em] md:tracking-[0.028em] origin-center translate-y-2 transition-all duration-300 blur-[12px] md:blur-[15px] ${
                 outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "leading-[1.12] md:leading-[1.03] scale-x-[1.08] scale-y-[1.1] md:scale-x-[1.1] md:scale-y-100 text-[clamp(1.55rem,6.5vw,2.45rem)] md:text-[clamp(1.9rem,4vw,3.55rem)]"
-                  : "leading-[1.02] md:leading-[1.03] scale-x-[1.08] scale-y-[1.3] md:scale-x-[1.1] md:scale-y-100 text-[clamp(2.65rem,12.5vw,4.3rem)] md:text-[clamp(2.65rem,7vw,6.25rem)]"
+                  ? "leading-[1.12] md:leading-[1.03] scale-x-[1.12] scale-y-[1.1] md:scale-x-[1.1] md:scale-y-100 text-[clamp(1.55rem,6.4vw,2.45rem)] md:text-[clamp(1.9rem,4vw,3.55rem)]"
+                  : "leading-[1.06] md:leading-[1.03] scale-x-[1.18] scale-y-[1.22] md:scale-x-[1.1] md:scale-y-100 text-[clamp(2.35rem,11vw,3.9rem)] md:text-[clamp(2.65rem,7vw,6.25rem)]"
               }`}
               style={{
-                color: "rgba(218, 232, 255, 0.62)",
+                color: "rgba(218, 232, 255, 0.68)",
               }}
             >
               <span className="md:hidden">
@@ -467,10 +467,10 @@ export function PromptStudioApp() {
             </span>
 
             <h1
-              className={`font-display absolute inset-0 font-bold md:font-semibold tracking-[0.025em] md:tracking-[0.028em] origin-center transition-all duration-300 blur-none md:blur-[0.45px] ${
+              className={`hero-glass-text-mobile font-display absolute inset-0 font-extrabold md:font-semibold tracking-[0.035em] md:tracking-[0.028em] origin-center transition-all duration-300 blur-none md:blur-[0.45px] ${
                 outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "leading-[1.12] md:leading-[1.03] scale-x-[1.08] scale-y-[1.1] md:scale-x-[1.1] md:scale-y-100 text-[clamp(1.55rem,6.5vw,2.45rem)] md:text-[clamp(1.9rem,4vw,3.55rem)]"
-                  : "leading-[1.02] md:leading-[1.03] scale-x-[1.08] scale-y-[1.3] md:scale-x-[1.1] md:scale-y-100 text-[clamp(2.65rem,12.5vw,4.3rem)] md:text-[clamp(2.65rem,7vw,6.25rem)]"
+                  ? "leading-[1.12] md:leading-[1.03] scale-x-[1.12] scale-y-[1.1] md:scale-x-[1.1] md:scale-y-100 text-[clamp(1.55rem,6.4vw,2.45rem)] md:text-[clamp(1.9rem,4vw,3.55rem)]"
+                  : "leading-[1.06] md:leading-[1.03] scale-x-[1.18] scale-y-[1.22] md:scale-x-[1.1] md:scale-y-100 text-[clamp(2.35rem,11vw,3.9rem)] md:text-[clamp(2.65rem,7vw,6.25rem)]"
               }`}
               style={{
                 color: "rgba(255, 254, 252, 0.98)",
