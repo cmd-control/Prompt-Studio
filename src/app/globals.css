@@ -1,52 +1,77 @@
 @import "tailwindcss";
 
 :root {
-  --canvas-bg: #f5f5f7;
-  --sidebar-bg: #ececef;
-  --editor-surface: #ffffff;
-  --elevated-surface: #f8f8fa;
-  --label-primary: #1d1d1f;
-  --label-secondary: #6e6e73;
-  --label-tertiary: #86868b;
-  --hairline-separator: rgba(0, 0, 0, 0.1);
-  --nav-selected-bg: rgba(0, 0, 0, 0.06);
-  --hover-bg: rgba(0, 0, 0, 0.04);
-  --accent-color: #0071e3;
-  --accent-hover: #0077ed;
-  --destructive-color: #d70015;
-  --success-color: #248a3d;
-  --focus-ring: rgba(0, 113, 227, 0.24);
+  --glass-ivory: rgba(250, 247, 242, 0.72);
+  --glass-surface: rgba(250, 247, 242, 0.66);
+  --glass-surface-strong: rgba(250, 247, 242, 0.84);
+  --glass-panel: rgba(250, 247, 242, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.58);
+  --glass-border-subtle: rgba(31, 36, 43, 0.1);
+  --glass-shadow: 0 12px 40px rgba(24, 34, 46, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --glass-shadow-sm: 0 6px 20px rgba(24, 34, 46, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+
+  --label-primary: #1f242b;
+  --label-secondary: #4e5662;
+  --label-tertiary: #717a87;
+
+  --accent-color: #2f6fa5;
+  --accent-hover: #255d8d;
+  --accent-forest: #2b4a36;
+  --lavender-mist: #b8b3c9;
+  --destructive-color: #c63532;
+  --success-color: #2b6f47;
+  --focus-ring: rgba(47, 111, 165, 0.32);
+
+  --hero-scrim: linear-gradient(
+    180deg,
+    rgba(28, 42, 62, 0.24) 0%,
+    rgba(35, 51, 38, 0.08) 42%,
+    rgba(20, 28, 26, 0.38) 100%
+  );
+  --nav-active-bg: rgba(31, 36, 43, 0.88);
+  --nav-active-fg: #faf7f2;
+  --hover-bg: rgba(31, 36, 43, 0.07);
 }
 
 html.dark {
-  --canvas-bg: #141416;
-  --sidebar-bg: #1c1c1e;
-  --editor-surface: #1f1f22;
-  --elevated-surface: #262629;
-  --label-primary: #f5f5f7;
-  --label-secondary: #98989d;
-  --label-tertiary: #6e6e73;
-  --hairline-separator: rgba(255, 255, 255, 0.1);
-  --nav-selected-bg: rgba(255, 255, 255, 0.1);
-  --hover-bg: rgba(255, 255, 255, 0.06);
-  --accent-color: #0a84ff;
-  --accent-hover: #409cff;
-  --destructive-color: #ff453a;
-  --success-color: #30d158;
-  --focus-ring: rgba(10, 132, 255, 0.3);
+  --glass-ivory: rgba(24, 29, 36, 0.68);
+  --glass-surface: rgba(22, 27, 34, 0.64);
+  --glass-surface-strong: rgba(22, 27, 34, 0.82);
+  --glass-panel: rgba(22, 27, 34, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border-subtle: rgba(255, 255, 255, 0.11);
+  --glass-shadow: 0 16px 48px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --glass-shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  --label-primary: #f4f1ec;
+  --label-secondary: #c0c6ce;
+  --label-tertiary: #8e96a2;
+
+  --accent-color: #6ca6d9;
+  --accent-hover: #83b6e3;
+  --destructive-color: #ff6b67;
+  --success-color: #63c78d;
+  --focus-ring: rgba(108, 166, 217, 0.38);
+
+  --hero-scrim: linear-gradient(
+    180deg,
+    rgba(10, 16, 26, 0.56) 0%,
+    rgba(14, 22, 20, 0.38) 46%,
+    rgba(8, 12, 14, 0.66) 100%
+  );
+  --nav-active-bg: rgba(244, 241, 236, 0.92);
+  --nav-active-fg: #1b2026;
+  --hover-bg: rgba(255, 255, 255, 0.09);
 }
 
 @theme inline {
-  --color-canvas: var(--canvas-bg);
-  --color-sidebar: var(--sidebar-bg);
-  --color-editor: var(--editor-surface);
-  --color-elevated: var(--elevated-surface);
   --color-primary: var(--label-primary);
   --color-secondary: var(--label-secondary);
   --color-tertiary: var(--label-tertiary);
   --color-accent: var(--accent-color);
   --color-accent-hover: var(--accent-hover);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
 }
 
@@ -56,17 +81,113 @@ html.dark {
 
 html,
 body {
-  height: 100%;
-  background-color: var(--canvas-bg);
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #1f2a36;
   color: var(--label-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+.glass-bar {
+  background: var(--glass-ivory);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-sm);
+}
+
+.glass-panel {
+  background: var(--glass-panel);
+  backdrop-filter: blur(26px) saturate(145%);
+  -webkit-backdrop-filter: blur(26px) saturate(145%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-composer {
+  background: var(--glass-surface-strong);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-circle {
+  background: var(--glass-surface);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-sm);
+}
+
 .apple-focus:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Subtle, purposeful internal scrollbars */
+.soft-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.soft-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.soft-scroll::-webkit-scrollbar-thumb {
+  background: rgba(120, 130, 142, 0.35);
+  border-radius: 999px;
+}
+.soft-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 130, 142, 0.55);
+}
+
+/* Motion */
+@keyframes barEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes panelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInSoft {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-bar-entrance {
+  animation: barEntrance 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-panel-reveal {
+  animation: panelReveal 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-soft {
+  animation: fadeInSoft 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

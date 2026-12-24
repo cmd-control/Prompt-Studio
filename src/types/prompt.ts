@@ -21,6 +21,7 @@ export interface SavedPrompt {
 export interface AppSettings {
   theme: ThemePreference;
   demoMode: boolean;
+  displayName?: string;
 }
 
 export interface GenerateRequestBody {

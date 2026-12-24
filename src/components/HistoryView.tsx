@@ -71,125 +71,127 @@ export function HistoryView({
 
   const title = favoritesOnly ? "Favorites" : "History";
   const subtitle = favoritesOnly
-    ? "Starred prompts for quick reuse."
+    ? "Bookmarked prompts for quick reuse."
     : "Saved prompts stored locally in your browser.";
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-        <div>
-          <h1 className="text-[26px] font-semibold tracking-tight text-primary leading-snug">
-            {title}
-          </h1>
-          <p className="mt-0.5 text-[13px] text-secondary">{subtitle}</p>
-        </div>
+    <div className="h-full w-full flex items-start justify-center px-4 sm:px-8 md:pl-20 md:pr-8 pt-20 pb-20 md:pt-22 md:pb-8 overflow-hidden">
+      <section
+        aria-label={title}
+        className="glass-panel animate-panel-reveal w-full max-w-5xl h-full max-h-[calc(100dvh-11rem)] md:max-h-[calc(100dvh-7.5rem)] rounded-[26px] flex flex-col overflow-hidden"
+      >
+        {/* Header */}
+        <div
+          className="px-6 py-4 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0"
+          style={{ borderColor: "var(--glass-border-subtle)" }}
+        >
+          <div>
+            <h1 className="font-display text-[20px] font-semibold tracking-tight text-primary leading-tight">
+              {title}
+            </h1>
+            <p className="mt-0.5 text-[12.5px] text-secondary">{subtitle}</p>
+          </div>
 
-        <div className="w-full sm:w-64">
           <input
             type="search"
             aria-label={`Search ${title.toLowerCase()}`}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search"
-            className="apple-focus w-full rounded-md border bg-editor px-3 py-1.5 text-[13.5px] text-primary placeholder:text-tertiary"
-            style={{ borderColor: "var(--hairline-separator)" }}
+            placeholder="Search saved prompts…"
+            className="apple-focus w-full sm:w-64 rounded-full border bg-white/60 dark:bg-black/25 px-3.5 py-1.5 text-[13px] text-primary placeholder:text-tertiary"
+            style={{ borderColor: "var(--glass-border-subtle)" }}
           />
         </div>
-      </div>
 
-      {filtered.length === 0 ? (
-        <div
-          className="min-h-[320px] rounded-[11px] border bg-editor px-6 py-12 flex flex-col items-center justify-center text-center"
-          style={{ borderColor: "var(--hairline-separator)" }}
-        >
-          <p className="text-[14px] font-medium text-primary">
-            {searchQuery.trim()
-              ? "No matching prompts"
-              : favoritesOnly
-              ? "No favorite prompts yet"
-              : "No saved prompts yet"}
-          </p>
-          <p className="mt-1 text-[13px] text-secondary">
-            {searchQuery.trim()
-              ? "Try a different search term."
-              : favoritesOnly
-              ? "Mark a saved prompt as a favorite to keep it here."
-              : "Generate a prompt in Prompt Studio and click Save."}
-          </p>
-        </div>
-      ) : (
-        <div
-          className="lg:h-[520px] grid grid-cols-1 lg:grid-cols-12 rounded-[11px] border bg-editor overflow-hidden divide-y lg:divide-y-0 lg:divide-x"
-          style={{ borderColor: "var(--hairline-separator)" }}
-        >
-          {/* Apple Notes-inspired list */}
-          <div
-            className="lg:col-span-5 max-h-[340px] lg:max-h-none overflow-y-auto divide-y"
-            style={{ borderColor: "var(--hairline-separator)" }}
-          >
-            {filtered.map((item) => {
-              const isSelected = activeItem?.id === item.id;
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => setSelectedId(item.id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setSelectedId(item.id);
-                    }
-                  }}
-                  className={`apple-focus cursor-pointer px-4 py-3 transition-colors duration-150 ${
-                    isSelected
-                      ? "bg-[var(--nav-selected-bg)]"
-                      : "hover:bg-[var(--hover-bg)]"
-                  }`}
-                  style={{ borderColor: "var(--hairline-separator)" }}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-[13.5px] font-medium text-primary line-clamp-1">
-                      {item.title}
-                    </h3>
-                    <button
-                      type="button"
-                      aria-label={
-                        item.isFavorite ? "Remove from favorites" : "Add to favorites"
-                      }
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleFavorite(item.id);
-                      }}
-                      className="apple-focus shrink-0 text-[13px] leading-none px-1 py-0.5 rounded hover:bg-[var(--hover-bg)] transition-colors duration-150"
-                      style={{
-                        color: item.isFavorite ? "var(--accent-color)" : "var(--label-tertiary)",
-                      }}
-                    >
-                      {item.isFavorite ? "★" : "☆"}
-                    </button>
-                  </div>
-                  <p className="mt-1 text-[13px] text-secondary line-clamp-1">
-                    {item.originalInput}
-                  </p>
-                  <p className="mt-1 text-[12px] text-tertiary">
-                    {formatShortDate(item.createdAt)}
-                  </p>
-                </div>
-              );
-            })}
+        {/* Body */}
+        {filtered.length === 0 ? (
+          <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 text-center">
+            <p className="text-[14.5px] font-medium text-primary">
+              {searchQuery.trim()
+                ? "No matching prompts"
+                : favoritesOnly
+                ? "No favorite prompts yet"
+                : "No saved prompts yet"}
+            </p>
+            <p className="mt-1 text-[13px] text-secondary">
+              {searchQuery.trim()
+                ? "Try a different search term."
+                : favoritesOnly
+                ? "Bookmark a saved prompt to keep it here."
+                : "Generate a prompt in Prompt Studio and click Save."}
+            </p>
           </div>
-
-          {/* Detail reading pane */}
-          {activeItem && (
+        ) : (
+          <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x overflow-hidden" style={{ borderColor: "var(--glass-border-subtle)" }}>
+            {/* List */}
             <div
-              className="lg:col-span-7 flex flex-col justify-between min-h-0"
-              style={{ borderColor: "var(--hairline-separator)" }}
+              className="lg:col-span-5 max-h-[190px] lg:max-h-none overflow-y-auto soft-scroll divide-y"
+              style={{ borderColor: "var(--glass-border-subtle)" }}
             >
-              <div className="flex-1 overflow-y-auto">
+              {filtered.map((item) => {
+                const isSelected = activeItem?.id === item.id;
+                return (
+                  <div
+                    key={item.id}
+                    onClick={() => setSelectedId(item.id)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedId(item.id);
+                      }
+                    }}
+                    className={`apple-focus cursor-pointer px-5 py-3.5 transition-colors ${
+                      isSelected
+                        ? "bg-[var(--hover-bg)]"
+                        : "hover:bg-[var(--hover-bg)]/60"
+                    }`}
+                    style={{ borderColor: "var(--glass-border-subtle)" }}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="text-[13.5px] font-medium text-primary line-clamp-1">
+                        {item.title}
+                      </h3>
+                      <button
+                        type="button"
+                        aria-label={
+                          item.isFavorite ? "Remove from favorites" : "Add to favorites"
+                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleFavorite(item.id);
+                        }}
+                        className="apple-focus shrink-0 text-[13px] leading-none px-1 py-0.5 rounded hover:bg-[var(--hover-bg)] transition-colors"
+                        style={{
+                          color: item.isFavorite
+                            ? "var(--accent-color)"
+                            : "var(--label-tertiary)",
+                        }}
+                      >
+                        {item.isFavorite ? "★" : "☆"}
+                      </button>
+                    </div>
+                    <p className="mt-1 text-[12.5px] text-secondary line-clamp-1">
+                      {item.originalInput}
+                    </p>
+                    <p className="mt-1 text-[11.5px] text-tertiary">
+                      {formatShortDate(item.createdAt)}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Detail pane */}
+            {activeItem && (
+              <div
+                className="lg:col-span-7 flex flex-col min-h-0 flex-1 overflow-hidden"
+                style={{ borderColor: "var(--glass-border-subtle)" }}
+              >
                 <div
-                  className="px-5 py-3 border-b flex flex-wrap items-center justify-between gap-3"
-                  style={{ borderColor: "var(--hairline-separator)" }}
+                  className="px-5 py-3 border-b flex flex-wrap items-center justify-between gap-2 shrink-0"
+                  style={{ borderColor: "var(--glass-border-subtle)" }}
                 >
                   {editingId === activeItem.id ? (
                     <form
@@ -205,97 +207,98 @@ export function HistoryView({
                         value={draftTitle}
                         onChange={(e) => setDraftTitle(e.target.value)}
                         onBlur={() => commitRename(activeItem.id)}
-                        className="apple-focus flex-1 rounded-md border bg-editor px-2.5 py-1 text-[14px] font-medium text-primary"
-                        style={{ borderColor: "var(--hairline-separator)" }}
+                        className="apple-focus flex-1 rounded-full border bg-white/75 dark:bg-black/25 px-3 py-1 text-[13.5px] font-medium text-primary"
+                        style={{ borderColor: "var(--glass-border-subtle)" }}
                       />
                     </form>
                   ) : (
-                    <div>
-                      <h2 className="text-[15px] font-semibold text-primary">
+                    <div className="min-w-0">
+                      <h2 className="text-[14.5px] font-semibold text-primary truncate">
                         {activeItem.title}
                       </h2>
-                      <p className="text-[12px] text-tertiary">
+                      <p className="text-[11.5px] text-tertiary">
                         {formatShortDate(activeItem.createdAt)}
                       </p>
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => onOpenPrompt(activeItem)}
-                      className="apple-focus rounded-md px-3 py-1.5 text-[13px] font-medium bg-accent text-white hover:bg-accent-hover active:scale-[0.98] transition-all duration-150"
+                      className="apple-focus rounded-full px-3.5 py-1 text-[12.5px] font-medium text-white active:scale-95 transition-all"
+                      style={{ backgroundColor: "var(--accent-color)" }}
                     >
                       Open in Studio
                     </button>
                     <button
                       type="button"
                       onClick={() => handleCopy(activeItem)}
-                      className="apple-focus rounded-md px-2.5 py-1.5 text-[13px] font-medium text-primary hover:bg-[var(--hover-bg)] transition-colors duration-150"
+                      className="apple-focus rounded-full px-3 py-1 text-[12.5px] font-medium text-primary hover:bg-[var(--hover-bg)] transition-colors"
                     >
                       {copiedId === activeItem.id ? "Copied" : "Copy"}
                     </button>
                   </div>
                 </div>
 
-                <div className="p-5 space-y-5">
-                  <div className="space-y-1.5">
-                    <div className="text-[13px] font-medium text-secondary">
+                <div className="flex-1 min-h-0 overflow-y-auto soft-scroll p-5 space-y-4">
+                  <div className="space-y-1">
+                    <div className="text-[12px] font-medium text-secondary">
                       Original Idea
                     </div>
-                    <p className="text-[15px] leading-relaxed text-primary whitespace-pre-wrap">
+                    <p className="text-[14px] leading-relaxed text-primary whitespace-pre-wrap">
                       {activeItem.originalInput}
                     </p>
                   </div>
 
                   <div
-                    className="pt-4 border-t space-y-1.5"
-                    style={{ borderColor: "var(--hairline-separator)" }}
+                    className="pt-4 border-t space-y-1"
+                    style={{ borderColor: "var(--glass-border-subtle)" }}
                   >
-                    <div className="text-[13px] font-medium text-secondary">
+                    <div className="text-[12px] font-medium text-secondary">
                       Generated Prompt
                     </div>
-                    <div className="text-[15px] leading-[1.6] text-primary whitespace-pre-wrap">
+                    <div className="text-[14px] leading-[1.65] text-primary whitespace-pre-wrap">
                       {activeItem.generatedPrompt}
                     </div>
                   </div>
                 </div>
-              </div>
 
-              <div
-                className="px-5 h-12 shrink-0 border-t flex items-center justify-between gap-2"
-                style={{ borderColor: "var(--hairline-separator)" }}
-              >
-                <div className="flex items-center gap-1">
+                <div
+                  className="px-5 py-2.5 border-t flex items-center justify-between gap-2 shrink-0"
+                  style={{ borderColor: "var(--glass-border-subtle)" }}
+                >
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => onToggleFavorite(activeItem.id)}
+                      className="apple-focus rounded-full px-3 py-1 text-[12.5px] font-medium text-secondary hover:text-primary hover:bg-[var(--hover-bg)] transition-colors"
+                    >
+                      {activeItem.isFavorite ? "Unfavorite" : "Favorite"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => startRename(activeItem)}
+                      className="apple-focus rounded-full px-3 py-1 text-[12.5px] font-medium text-secondary hover:text-primary hover:bg-[var(--hover-bg)] transition-colors"
+                    >
+                      Rename
+                    </button>
+                  </div>
+
                   <button
                     type="button"
-                    onClick={() => onToggleFavorite(activeItem.id)}
-                    className="apple-focus rounded-md px-2.5 py-1 text-[13px] font-medium text-secondary hover:text-primary hover:bg-[var(--hover-bg)] transition-colors duration-150"
+                    onClick={() => onDeletePrompt(activeItem.id)}
+                    className="apple-focus rounded-full px-3 py-1 text-[12.5px] font-medium hover:bg-[var(--hover-bg)] transition-colors"
+                    style={{ color: "var(--destructive-color)" }}
                   >
-                    {activeItem.isFavorite ? "Unfavorite" : "Favorite"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => startRename(activeItem)}
-                    className="apple-focus rounded-md px-2.5 py-1 text-[13px] font-medium text-secondary hover:text-primary hover:bg-[var(--hover-bg)] transition-colors duration-150"
-                  >
-                    Rename
+                    Delete
                   </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => onDeletePrompt(activeItem.id)}
-                  className="apple-focus rounded-md px-2.5 py-1 text-[13px] font-medium hover:bg-[var(--hover-bg)] transition-colors duration-150"
-                  style={{ color: "var(--destructive-color)" }}
-                >
-                  Delete
-                </button>
               </div>
-            </div>
-          )}
-        </div>
-      )}
+            )}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

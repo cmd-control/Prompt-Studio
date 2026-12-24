@@ -6,6 +6,7 @@ export const SETTINGS_STORAGE_KEY = "prompt-studio-settings-v1";
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: "light",
   demoMode: false,
+  displayName: "",
 };
 
 function getStorage(storage?: Storage): Storage | null {
@@ -151,6 +152,7 @@ export function loadSettings(storage?: Storage): AppSettings {
           ? parsed.theme
           : "light",
       demoMode: Boolean(parsed.demoMode),
+      displayName: typeof parsed.displayName === "string" ? parsed.displayName : "",
     };
   } catch {
     return DEFAULT_SETTINGS;

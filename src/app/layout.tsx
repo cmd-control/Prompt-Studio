@@ -1,15 +1,32 @@
 import type { Metadata } from "next";
+import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  variable: "--font-manrope",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Prompt Studio",
-  description: "Turn your rough ideas into clear, professional prompts.",
+  description: "Turn unfinished thoughts into precise prompts that get better results.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full" suppressHydrationWarning>
-      <body className="min-h-full bg-canvas text-primary antialiased">
+    <html
+      lang="en"
+      className={`${inter.variable} ${manrope.variable} h-full`}
+      suppressHydrationWarning
+    >
+      <body className="h-[100dvh] overflow-hidden font-sans text-primary antialiased">
         {children}
       </body>
     </html>
