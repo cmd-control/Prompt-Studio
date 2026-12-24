@@ -208,6 +208,19 @@ export function StudioWorkspace({
         <section
           aria-label="Prompt composer"
           onClick={handleComposerOpen}
+          onMouseEnter={() => {
+            if (!composerExpanded) setComposerExpanded(true);
+          }}
+          onMouseLeave={() => {
+            if (
+              !input.trim() &&
+              !isGenerating &&
+              !showOutputPanel &&
+              document.activeElement !== inputRef.current
+            ) {
+              setComposerExpanded(false);
+            }
+          }}
           className={`glass-composer w-full flex flex-col transition-all duration-300 ease-out overflow-hidden ${
             showOutputPanel
               ? "lg:w-[44%] rounded-[24px] min-h-[180px] lg:min-h-0 lg:h-full"
