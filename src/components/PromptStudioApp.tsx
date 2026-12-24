@@ -409,76 +409,82 @@ export function PromptStudioApp() {
         className="absolute inset-0 z-0 h-full w-full object-cover object-center select-none pointer-events-none"
       />
 
-      {/* Layer 2: Hero typography — interactive "Hey Ayush" on mobile, "Your Personal AI Prompt Engineer" on laptop */}
+      {/* Layer 2: Editorial knockout-pill hero typography (matches reference) */}
       {activeSection === "studio" && (
         <div
           className={`select-none absolute inset-x-0 z-[2] flex justify-center px-3 sm:px-6 md:pl-20 md:pr-8 transition-all duration-300 ${
             outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-              ? "top-[9.5%] sm:top-[10.5%] md:top-[11%]"
-              : "top-[22%] sm:top-[22%] md:top-[24%]"
+              ? "top-[10%] sm:top-[10.5%] md:top-[11%]"
+              : "top-[21%] sm:top-[22%] md:top-[22%]"
           }`}
         >
           <div
             onClick={handleHeroTap}
-            className={`hero-interactive-mobile relative inline-block text-center max-w-7xl w-full pointer-events-auto md:pointer-events-none cursor-pointer md:cursor-default touch-manipulation transition-transform duration-300 ease-out ${
-              heroPopped ? "scale-110" : "active:scale-95"
+            className={`relative inline-block text-center max-w-7xl w-full pointer-events-auto md:pointer-events-none cursor-pointer md:cursor-default touch-manipulation transition-transform duration-300 ease-out ${
+              heroPopped ? "scale-[1.03]" : ""
             }`}
           >
-            <span
-              aria-hidden="true"
-              className={`font-display block font-extrabold md:font-semibold tracking-[0.025em] md:tracking-[0.028em] origin-center translate-y-2 transition-all duration-300 blur-[12px] md:blur-[15px] ${
-                outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "leading-[1.08] md:leading-[1.03] scale-x-[1.08] md:scale-x-[1.1] text-[clamp(2.2rem,10vw,3.1rem)] md:text-[clamp(1.9rem,4vw,3.55rem)]"
-                  : "leading-[1.05] md:leading-[1.03] scale-x-[1.08] md:scale-x-[1.1] text-[clamp(3.1rem,15vw,4.8rem)] md:text-[clamp(2.65rem,7vw,6.25rem)]"
-              }`}
-              style={{
-                color: heroPopped
-                  ? "rgba(255, 255, 255, 0.92)"
-                  : "rgba(218, 232, 255, 0.68)",
-              }}
-            >
-              <span className="md:hidden">Hey {displayName}</span>
-              <span className="hidden md:inline">
+            {/* Mobile: static "Hey [Ayush]" with blurred glow behind text */}
+            <div className="md:hidden relative inline-flex items-center justify-center">
+              <span
+                aria-hidden="true"
+                className={`hero-mobile-blur font-display absolute inset-0 inline-flex items-center justify-center gap-3 font-extrabold tracking-[0.01em] whitespace-nowrap translate-y-1.5 ${
+                  outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
+                    ? "text-[clamp(2.2rem,10vw,3.1rem)]"
+                    : "text-[clamp(2.9rem,13.5vw,4.6rem)]"
+                }`}
+                style={{ color: "rgba(218, 232, 255, 0.72)" }}
+              >
+                <span>Hey</span>
+                <span>{displayName}</span>
+              </span>
+              <h1
+                className={`relative font-display inline-flex items-center justify-center gap-3 font-extrabold tracking-[0.01em] whitespace-nowrap ${
+                  outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
+                    ? "text-[clamp(2.2rem,10vw,3.1rem)]"
+                    : "text-[clamp(2.9rem,13.5vw,4.6rem)]"
+                }`}
+              >
+                <span className="hero-word-white">Hey</span>
+                <span className="hero-knockout-pill">{displayName}</span>
+              </h1>
+            </div>
+
+            {/* Laptop/Desktop: "Your [Personal] AI / Prompt [Engineer]" with knockout pills */}
+            <div className="hidden md:block relative">
+              <span
+                aria-hidden="true"
+                className={`hero-mobile-blur font-display block font-extrabold tracking-[0.01em] leading-[1.14] translate-y-2 ${
+                  outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
+                    ? "text-[clamp(1.9rem,3.8vw,3.35rem)]"
+                    : "text-[clamp(2.65rem,6.4vw,5.6rem)]"
+                }`}
+                style={{ color: "rgba(218, 232, 255, 0.62)" }}
+              >
                 Your Personal AI
                 <br />
                 Prompt Engineer
               </span>
-            </span>
 
-            <span
-              aria-hidden="true"
-              className={`hidden md:block font-display absolute inset-0 font-semibold tracking-[0.028em] leading-[1.03] origin-center scale-x-[1.1] transition-all duration-300 blur-[2.6px] ${
-                outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "text-[clamp(1.9rem,4vw,3.55rem)]"
-                  : "text-[clamp(2.65rem,7vw,6.25rem)]"
-              }`}
-              style={{
-                color: "rgba(255, 255, 255, 0.56)",
-              }}
-            >
-              Your Personal AI
-              <br />
-              Prompt Engineer
-            </span>
-
-            <h1
-              className={`hero-glass-text-mobile font-display absolute inset-0 font-extrabold md:font-semibold tracking-[0.025em] md:tracking-[0.028em] origin-center transition-all duration-300 blur-none md:blur-[0.45px] ${
-                outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "leading-[1.08] md:leading-[1.03] scale-x-[1.08] md:scale-x-[1.1] text-[clamp(2.2rem,10vw,3.1rem)] md:text-[clamp(1.9rem,4vw,3.55rem)]"
-                  : "leading-[1.05] md:leading-[1.03] scale-x-[1.08] md:scale-x-[1.1] text-[clamp(3.1rem,15vw,4.8rem)] md:text-[clamp(2.65rem,7vw,6.25rem)]"
-              }`}
-              style={{
-                color: "rgba(255, 254, 252, 0.98)",
-                textShadow: "0 3px 24px rgba(10, 18, 36, 0.45)",
-              }}
-            >
-              <span className="md:hidden">Hey {displayName}</span>
-              <span className="hidden md:inline">
-                Your Personal AI
+              <h1
+                className={`font-display absolute inset-0 font-extrabold tracking-[0.01em] leading-[1.14] ${
+                  outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
+                    ? "text-[clamp(1.9rem,3.8vw,3.35rem)]"
+                    : "text-[clamp(2.65rem,6.4vw,5.6rem)]"
+                }`}
+              >
+                <span className="inline-flex items-center justify-center gap-[0.22em]">
+                  <span className="hero-word-white">Your</span>
+                  <span className="hero-knockout-pill">Personal</span>
+                  <span className="hero-word-white">AI</span>
+                </span>
                 <br />
-                Prompt Engineer
-              </span>
-            </h1>
+                <span className="inline-flex items-center justify-center gap-[0.22em] mt-[0.08em]">
+                  <span className="hero-word-white">Prompt</span>
+                  <span className="hero-knockout-pill">Engineer</span>
+                </span>
+              </h1>
+            </div>
           </div>
         </div>
       )}
