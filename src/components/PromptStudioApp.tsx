@@ -45,7 +45,6 @@ export function PromptStudioApp() {
   const [input, setInput] = useState("");
   const [generatedPrompt, setGeneratedPrompt] = useState("");
   const [clarifications, setClarifications] = useState<ClarificationAnswer[]>([]);
-  const [pendingQuestions, setPendingQuestions] = useState<string[]>([]);
   const [activeSavedId, setActiveSavedId] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [outputVisible, setOutputVisible] = useState(false);
@@ -136,8 +135,8 @@ export function PromptStudioApp() {
         body: JSON.stringify({
           input: trimmed,
           clarifications: options?.clarifications,
-          skipClarifications: options?.skipClarifications,
-          forceGenerate: options?.forceGenerate,
+          skipClarifications: true,
+          forceGenerate: true,
           demoMode: settings.demoMode,
         }),
       });
@@ -158,15 +157,11 @@ export function PromptStudioApp() {
         setFallbackNotice(`${result.fallbackReason} Using local RISEN fallback.`);
       }
 
-      if (result.status === "needs_clarification") {
-        setPendingQuestions(result.questions);
-        return;
+      if (result.status === "generated") {
+        setGeneratedPrompt(result.prompt);
+        setOutputVisible(true);
+        setActiveSavedId(null);
       }
-
-      setPendingQuestions([]);
-      setGeneratedPrompt(result.prompt);
-      setOutputVisible(true);
-      setActiveSavedId(null);
     } catch {
       setError("Network error while generating prompt. Please try again.");
       setErrorCode("NETWORK_ERROR");
@@ -177,7 +172,6 @@ export function PromptStudioApp() {
 
   const handleClearInput = () => {
     setInput("");
-    setPendingQuestions([]);
     setClarifications([]);
     setError(null);
     setErrorCode(null);
@@ -215,7 +209,6 @@ export function PromptStudioApp() {
     setInput(item.originalInput);
     setGeneratedPrompt(item.generatedPrompt);
     setClarifications(item.clarifications ?? []);
-    setPendingQuestions([]);
     setActiveSavedId(item.id);
     setOutputVisible(true);
     setError(null);
@@ -267,24 +260,28 @@ export function PromptStudioApp() {
         className="absolute inset-0 z-0 h-full w-full object-cover object-center select-none pointer-events-none"
       />
 
-      {/* Layer 2: Hero typography with blurry atmospheric depth effect BEHIND the mountain peak */}
+      {/* Layer 2: Hero typography — wider, larger, always above both boxes */}
       {activeSection === "studio" && (
         <div
-          className={`pointer-events-none select-none absolute inset-x-0 z-[2] flex justify-center px-6 md:pl-20 md:pr-8 transition-all duration-300 ${
+          className={`pointer-events-none select-none absolute inset-x-0 z-[2] flex justify-center px-4 md:pl-20 md:pr-8 transition-all duration-300 ${
             outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-              ? "top-[20%] md:top-[22%]"
-              : "top-[27%] md:top-[29%]"
+              ? "top-[10.5%] md:top-[11%]"
+              : "top-[24%] md:top-[25%]"
           }`}
         >
-          <div className="relative inline-block text-center max-w-5xl">
+          <div className="relative inline-block text-center max-w-6xl w-full">
             {/* Back atmospheric echo layer — pale blue-white, soft blur, downward offset */}
             <span
               aria-hidden="true"
-              className="font-display block font-semibold tracking-[-0.03em] leading-[1.02] text-[clamp(2.3rem,6vw,5.25rem)]"
+              className={`font-display block font-semibold tracking-[0.015em] leading-[1.03] origin-center scale-x-[1.05] transition-all duration-300 ${
+                outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
+                  ? "text-[clamp(1.85rem,3.9vw,3.45rem)]"
+                  : "text-[clamp(2.5rem,6.8vw,6rem)]"
+              }`}
               style={{
                 color: "rgba(222, 232, 250, 0.62)",
                 filter: "blur(16px)",
-                transform: "translateY(10px)",
+                transform: "translateY(10px) scaleX(1.05)",
               }}
             >
               Your Personal AI
@@ -295,7 +292,11 @@ export function PromptStudioApp() {
             {/* Mid frosted-blur layer — dreamy blurry font edge like reference */}
             <span
               aria-hidden="true"
-              className="font-display absolute inset-0 font-semibold tracking-[-0.03em] leading-[1.02] text-[clamp(2.3rem,6vw,5.25rem)]"
+              className={`font-display absolute inset-0 font-semibold tracking-[0.015em] leading-[1.03] origin-center scale-x-[1.05] transition-all duration-300 ${
+                outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
+                  ? "text-[clamp(1.85rem,3.9vw,3.45rem)]"
+                  : "text-[clamp(2.5rem,6.8vw,6rem)]"
+              }`}
               style={{
                 color: "rgba(255, 255, 255, 0.56)",
                 filter: "blur(2.8px)",
@@ -308,9 +309,13 @@ export function PromptStudioApp() {
 
             {/* Front translucent soft-focus readable layer */}
             <h1
-              className="font-display absolute inset-0 font-semibold tracking-[-0.03em] leading-[1.02] text-[clamp(2.3rem,6vw,5.25rem)]"
+              className={`font-display absolute inset-0 font-semibold tracking-[0.015em] leading-[1.03] origin-center scale-x-[1.05] transition-all duration-300 ${
+                outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
+                  ? "text-[clamp(1.85rem,3.9vw,3.45rem)]"
+                  : "text-[clamp(2.5rem,6.8vw,6rem)]"
+              }`}
               style={{
-                color: "rgba(252, 250, 248, 0.9)",
+                color: "rgba(252, 250, 248, 0.92)",
                 filter: "blur(0.45px)",
                 textShadow: "0 2px 24px rgba(38, 48, 72, 0.24)",
               }}
@@ -414,13 +419,10 @@ export function PromptStudioApp() {
             input={input}
             onInputChange={(val) => {
               setInput(val);
-              if (pendingQuestions.length > 0) setPendingQuestions([]);
             }}
             generatedPrompt={generatedPrompt}
             onGeneratedPromptChange={setGeneratedPrompt}
             clarifications={clarifications}
-            onClarificationsChange={setClarifications}
-            pendingQuestions={pendingQuestions}
             isGenerating={isGenerating}
             error={error}
             errorCode={errorCode}

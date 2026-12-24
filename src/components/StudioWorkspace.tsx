@@ -9,8 +9,6 @@ interface StudioWorkspaceProps {
   generatedPrompt: string;
   onGeneratedPromptChange: (value: string) => void;
   clarifications: ClarificationAnswer[];
-  onClarificationsChange: (items: ClarificationAnswer[]) => void;
-  pendingQuestions: string[];
   isGenerating: boolean;
   error: string | null;
   errorCode: string | null;
@@ -37,8 +35,6 @@ export function StudioWorkspace({
   generatedPrompt,
   onGeneratedPromptChange,
   clarifications,
-  onClarificationsChange,
-  pendingQuestions,
   isGenerating,
   error,
   errorCode,
@@ -57,7 +53,6 @@ export function StudioWorkspace({
   const [composerExpanded, setComposerExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
-  const [draftAnswers, setDraftAnswers] = useState<Record<number, string>>({});
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const outputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -65,8 +60,7 @@ export function StudioWorkspace({
   const showOutputPanel = outputVisible && (hasPrompt || isGenerating);
   const showConfigNotice = apiConfig !== null && !apiConfig.configured && !demoMode;
 
-  const isExpanded =
-    composerExpanded || input.length > 0 || pendingQuestions.length > 0;
+  const isExpanded = composerExpanded || input.length > 0;
 
   useEffect(() => {
     if (composerExpanded && inputRef.current) {
@@ -118,21 +112,6 @@ export function StudioWorkspace({
     URL.revokeObjectURL(url);
   };
 
-  const handleApplyClarifications = () => {
-    const answered: ClarificationAnswer[] = pendingQuestions.map((question, index) => ({
-      question,
-      answer: (draftAnswers[index] ?? "").trim(),
-    }));
-    onClarificationsChange(answered);
-    setDraftAnswers({});
-    onGenerate({ clarifications: answered, forceGenerate: true });
-  };
-
-  const handleSkipClarifications = () => {
-    setDraftAnswers({});
-    onGenerate({ skipClarifications: true, forceGenerate: true });
-  };
-
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
       e.preventDefault();
@@ -151,7 +130,7 @@ export function StudioWorkspace({
   return (
     <div
       className={`h-full w-full flex flex-col justify-start items-center px-4 sm:px-8 md:pl-20 md:pr-8 pb-20 md:pb-6 overflow-hidden transition-all duration-300 ${
-        showOutputPanel ? "pt-[34vh] md:pt-[36vh]" : "pt-[56vh] md:pt-[55vh]"
+        showOutputPanel ? "pt-[28vh] md:pt-[31vh]" : "pt-[56vh] md:pt-[55vh]"
       }`}
     >
 
@@ -257,7 +236,7 @@ export function StudioWorkspace({
                       Clear
                     </button>
                   )}
-                  {!showOutputPanel && input.length === 0 && pendingQuestions.length === 0 && (
+                  {!showOutputPanel && input.length === 0 && (
                     <button
                       type="button"
                       onClick={(e) => {
@@ -279,70 +258,10 @@ export function StudioWorkspace({
                 onChange={(e) => onInputChange(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Describe what you want to create, solve, or understand…"
-                className={`soft-scroll w-full resize-none bg-white/25 dark:bg-black/20 backdrop-blur-lg px-5 py-3 text-[14.5px] leading-[1.6] text-primary placeholder:text-secondary focus:outline-none overflow-y-auto transition-all duration-300 ${
+                className={`soft-scroll w-full resize-none bg-transparent px-5 py-3 text-[14.5px] leading-[1.6] text-primary placeholder:text-secondary focus:outline-none overflow-y-auto transition-all duration-300 ${
                   showOutputPanel ? "flex-1 min-h-[110px]" : "h-[160px] md:h-[200px]"
                 }`}
               />
-
-              {/* Clarification Questions (compact, frosted blurry, internally scrollable) */}
-              {pendingQuestions.length > 0 && (
-                <div className="glass-sub mx-4 mb-2 rounded-2xl p-3 space-y-2 max-h-[155px] overflow-y-auto soft-scroll animate-fade-soft">
-                  <div className="text-[12px] font-semibold text-primary">
-                    Quick questions to sharpen your prompt
-                  </div>
-                  <div className="space-y-2">
-                    {pendingQuestions.map((question, index) => (
-                      <div key={question} className="space-y-0.5">
-                        <label
-                          htmlFor={`clarification-${index}`}
-                          className="block text-[12px] text-secondary"
-                        >
-                          {question}
-                        </label>
-                        <input
-                          id={`clarification-${index}`}
-                          type="text"
-                          value={draftAnswers[index] ?? ""}
-                          onChange={(e) =>
-                            setDraftAnswers((prev) => ({
-                              ...prev,
-                              [index]: e.target.value,
-                            }))
-                          }
-                          placeholder="Optional answer…"
-                          className="apple-focus w-full rounded-xl border bg-white/75 dark:bg-black/25 px-3 py-1.5 text-[13px] text-primary placeholder:text-tertiary"
-                          style={{ borderColor: "var(--glass-border-subtle)" }}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleApplyClarifications();
-                      }}
-                      disabled={isGenerating}
-                      className="apple-focus rounded-full px-3.5 py-1 text-[12.5px] font-medium text-white active:scale-95 disabled:opacity-45 transition-all"
-                      style={{ backgroundColor: "var(--accent-color)" }}
-                    >
-                      Apply &amp; Generate
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleSkipClarifications();
-                      }}
-                      disabled={isGenerating}
-                      className="apple-focus rounded-full px-3 py-1 text-[12.5px] font-medium text-secondary hover:text-primary hover:bg-[var(--hover-bg)] disabled:opacity-45 transition-colors"
-                    >
-                      Skip &amp; Generate
-                    </button>
-                  </div>
-                </div>
-              )}
 
               {/* Bottom action row */}
               <div
@@ -350,9 +269,7 @@ export function StudioWorkspace({
                 style={{ borderColor: "var(--glass-border-subtle)" }}
               >
                 <span className="text-[11.5px] text-tertiary truncate">
-                  {pendingQuestions.length === 0 && clarifications.length > 0
-                    ? `Using ${clarifications.filter((c) => c.answer.trim()).length} clarification answers`
-                    : "Prompt Studio will structure your idea using RISEN."}
+                  Prompt Studio will structure your idea using RISEN.
                 </span>
 
                 <div className="flex items-center gap-2 shrink-0">

@@ -152,8 +152,8 @@ export async function POST(request: Request) {
   const hasClarifications = Boolean(
     body.clarifications && body.clarifications.length > 0
   );
-  const allowClarification =
-    !body.skipClarifications && !body.forceGenerate && !hasClarifications;
+  // Always generate the prompt directly without asking clarification questions
+  const allowClarification = false;
 
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey || apiKey === "your_gemini_api_key_here") {

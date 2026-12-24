@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --glass-ivory: rgba(250, 247, 242, 0.46);
-  --glass-surface: rgba(250, 247, 242, 0.42);
-  --glass-surface-strong: rgba(250, 247, 242, 0.54);
-  --glass-panel: rgba(250, 247, 242, 0.52);
-  --glass-border: rgba(255, 255, 255, 0.62);
+  --glass-ivory: rgba(250, 247, 242, 0.36);
+  --glass-surface: rgba(250, 247, 242, 0.36);
+  --glass-surface-strong: rgba(250, 247, 242, 0.36);
+  --glass-panel: rgba(250, 247, 242, 0.36);
+  --glass-border: rgba(255, 255, 255, 0.52);
   --glass-border-subtle: rgba(31, 36, 43, 0.12);
   --glass-shadow: 0 12px 40px rgba(24, 34, 46, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
   --glass-shadow-sm: 0 6px 20px rgba(24, 34, 46, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.65);
@@ -34,10 +34,10 @@
 }
 
 html.dark {
-  --glass-ivory: rgba(18, 24, 34, 0.48);
-  --glass-surface: rgba(18, 24, 34, 0.44);
-  --glass-surface-strong: rgba(18, 24, 34, 0.58);
-  --glass-panel: rgba(18, 24, 34, 0.56);
+  --glass-ivory: rgba(18, 24, 34, 0.42);
+  --glass-surface: rgba(18, 24, 34, 0.42);
+  --glass-surface-strong: rgba(18, 24, 34, 0.42);
+  --glass-panel: rgba(18, 24, 34, 0.42);
   --glass-border: rgba(255, 255, 255, 0.18);
   --glass-border-subtle: rgba(255, 255, 255, 0.13);
   --glass-shadow: 0 16px 48px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
@@ -92,43 +92,26 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-.glass-bar {
-  background: var(--glass-ivory);
-  backdrop-filter: blur(28px) saturate(165%);
-  -webkit-backdrop-filter: blur(28px) saturate(165%);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow-sm);
-}
-
-.glass-panel {
-  background: var(--glass-panel);
-  backdrop-filter: blur(30px) saturate(170%);
-  -webkit-backdrop-filter: blur(30px) saturate(170%);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-}
-
-.glass-composer {
-  background: var(--glass-surface-strong);
-  backdrop-filter: blur(32px) saturate(175%);
-  -webkit-backdrop-filter: blur(32px) saturate(175%);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-}
-
-.glass-circle {
+.glass-bar,
+.glass-panel,
+.glass-composer,
+.glass-circle,
+.glass-sub {
   background: var(--glass-surface);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
   border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-bar,
+.glass-circle {
   box-shadow: var(--glass-shadow-sm);
 }
 
 .glass-sub {
-  background: var(--glass-ivory);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  border: 1px solid var(--glass-border-subtle);
+  border-color: var(--glass-border-subtle);
+  box-shadow: none;
 }
 
 .apple-focus:focus-visible {
