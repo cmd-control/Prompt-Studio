@@ -124,19 +124,14 @@ export function generateDemoResponse(params: {
       : "Keep the scope focused on the stated goal. Use clear placeholders for any missing specifics (such as names, dates, pricing, or contact details) rather than inventing facts.";
 
   const prompt = [
-    "**Role**",
     role,
     "",
-    "**Input**",
     inputLines.join("\n"),
     "",
-    "**Steps**",
     steps.join("\n"),
     "",
-    "**Expectation**",
     expectation,
     "",
-    "**Narrowing**",
     narrowing,
   ].join("\n");
 

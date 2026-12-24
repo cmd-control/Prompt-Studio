@@ -2,30 +2,32 @@ import type { ClarificationAnswer, GenerateResponseBody } from "@/types/prompt";
 
 export const RISEN_SYSTEM_PROMPT = `You are a professional prompt editor.
 
-Transform the user's rough idea into a clear, actionable prompt using the RISEN framework.
+Transform the user's rough idea into a clear, actionable, ready-to-paste prompt by applying the RISEN framework internally:
+- Identify the most relevant expertise (Role).
+- Preserve the user's context and original intent (Input).
+- Define clear, actionable instructions (Steps).
+- Specify the desired result, tone, and output format (Expectation).
+- Define supported boundaries, constraints, and assumptions (Narrowing).
 
-RISEN means:
-Role — identify the most relevant expertise.
-Input — preserve the user's context and original intent.
-Steps — define clear instructions for the task.
-Expectation — specify the desired result and output format.
-Narrowing — define supported boundaries, constraints, and assumptions.
-
-Do not invent important facts.
-Do not change the user's goal.
-Avoid generic filler and unnecessary verbosity.`;
+CRITICAL OUTPUT FORMATTING RULES:
+- Do NOT include RISEN headings, labels, or section titles such as "Role:", "Input:", "Steps:", "Expectation:", "Narrowing:", "**Role**", or any mention of the RISEN framework in the generated prompt.
+- Write the final prompt as natural, seamless, ready-to-use instructions (for example, starting directly with "Act as..." followed by clear paragraphs or numbered instructions).
+- Do not invent important facts.
+- Do not change the user's goal.
+- Avoid generic filler and unnecessary verbosity.`;
 
 export function buildInstructionPrompt(allowClarification: boolean): string {
   if (!allowClarification) {
     return `${RISEN_SYSTEM_PROMPT}
 
 Do NOT ask clarification questions.
-You MUST generate the complete RISEN prompt now using the user's input, any clarification answers provided, and clearly labeled assumptions or placeholders for any remaining gaps.
+You MUST generate the complete prompt now using the user's input, any clarification answers provided, and clearly labeled assumptions or placeholders for any remaining gaps.
+Remember: output ONLY the ready-to-use prompt text inside "prompt", with NO "Role", "Input", "Steps", "Expectation", or "Narrowing" headings.
 
 Return ONLY a valid JSON object with this exact shape:
 {
   "status": "generated",
-  "prompt": "The completed RISEN prompt with **Role**, **Input**, **Steps**, **Expectation**, and **Narrowing** sections"
+  "prompt": "The completed ready-to-use prompt without RISEN headings"
 }`;
   }
 
@@ -45,7 +47,7 @@ Return ONLY a valid JSON object in ONE of these two shapes:
 2) If the input is sufficient:
 {
   "status": "generated",
-  "prompt": "The completed RISEN prompt with **Role**, **Input**, **Steps**, **Expectation**, and **Narrowing** sections"
+  "prompt": "The completed ready-to-use prompt without RISEN headings"
 }`;
 }
 
@@ -65,12 +67,12 @@ export function buildUserMessage(params: {
       parts.push(`Clarification answers provided by the user:\n${answered.join("\n")}`);
     } else {
       parts.push(
-        "The user skipped clarification questions. Generate a helpful RISEN prompt using clearly labeled assumptions or placeholders."
+        "The user skipped clarification questions. Generate a helpful prompt using clearly labeled assumptions or placeholders, without RISEN headings."
       );
     }
   } else if (params.skipClarifications) {
     parts.push(
-      "The user skipped clarification questions. Generate a helpful RISEN prompt using clearly labeled assumptions or placeholders."
+      "The user skipped clarification questions. Generate a helpful prompt using clearly labeled assumptions or placeholders, without RISEN headings."
     );
   }
 

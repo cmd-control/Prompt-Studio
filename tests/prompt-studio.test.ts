@@ -41,13 +41,14 @@ class MemoryStorage implements Storage {
 }
 
 describe("RISEN prompt generation", () => {
-  it("builds instruction prompt with RISEN sections", () => {
+  it("builds instruction prompt with RISEN guidance and forbids RISEN headings", () => {
     const prompt = buildInstructionPrompt(true);
     assert.match(prompt, /Role/);
     assert.match(prompt, /Input/);
     assert.match(prompt, /Steps/);
     assert.match(prompt, /Expectation/);
     assert.match(prompt, /Narrowing/);
+    assert.match(prompt, /Do NOT include RISEN headings/i);
   });
 
   it("includes clarification answers in user message", () => {
@@ -71,11 +72,11 @@ describe("RISEN prompt generation", () => {
     }
 
     const generated = parseAiResponse(
-      '{"status":"generated","prompt":"**Role**\\nAct as a designer."}'
+      '{"status":"generated","prompt":"Act as a senior product designer..."}'
     );
     assert.equal(generated.status, "generated");
     if (generated.status === "generated") {
-      assert.match(generated.prompt, /\*\*Role\*\*/);
+      assert.match(generated.prompt, /Act as a senior product designer/);
     }
   });
 
@@ -92,11 +93,8 @@ describe("RISEN prompt generation", () => {
     });
     assert.equal(skipped.status, "generated");
     if (skipped.status === "generated") {
-      assert.match(skipped.prompt, /\*\*Role\*\*/);
-      assert.match(skipped.prompt, /\*\*Input\*\*/);
-      assert.match(skipped.prompt, /\*\*Steps\*\*/);
-      assert.match(skipped.prompt, /\*\*Expectation\*\*/);
-      assert.match(skipped.prompt, /\*\*Narrowing\*\*/);
+      assert.match(skipped.prompt, /Act as/);
+      assert.doesNotMatch(skipped.prompt, /\*\*Role\*\*|\*\*Input\*\*|\*\*Steps\*\*|\*\*Expectation\*\*|\*\*Narrowing\*\*/);
     }
   });
 
@@ -136,7 +134,8 @@ describe("RISEN prompt generation", () => {
     });
     assert.equal(step2.status, "generated");
     if (step2.status === "generated") {
-      assert.match(step2.prompt, /\*\*Role\*\*/);
+      assert.match(step2.prompt, /Act as/);
+      assert.doesNotMatch(step2.prompt, /\*\*Role\*\*|\*\*Input\*\*|\*\*Steps\*\*|\*\*Expectation\*\*|\*\*Narrowing\*\*/);
       assert.match(step2.prompt, /Answer 1/);
       assert.match(step2.prompt, /Answer 2/);
     }
