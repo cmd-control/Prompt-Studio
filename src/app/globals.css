@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --glass-ivory: rgba(250, 247, 242, 0.36);
-  --glass-surface: rgba(250, 247, 242, 0.36);
-  --glass-surface-strong: rgba(250, 247, 242, 0.36);
-  --glass-panel: rgba(250, 247, 242, 0.36);
-  --glass-border: rgba(255, 255, 255, 0.52);
-  --glass-border-subtle: rgba(31, 36, 43, 0.12);
-  --glass-shadow: 0 12px 40px rgba(24, 34, 46, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  --glass-shadow-sm: 0 6px 20px rgba(24, 34, 46, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --glass-ivory: rgba(250, 248, 244, 0.74);
+  --glass-surface: rgba(250, 248, 244, 0.74);
+  --glass-surface-strong: rgba(250, 248, 244, 0.78);
+  --glass-panel: rgba(250, 248, 244, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.74);
+  --glass-border-subtle: rgba(31, 36, 43, 0.14);
+  --glass-shadow: 0 20px 52px rgba(18, 26, 38, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --glass-shadow-sm: 0 8px 24px rgba(18, 26, 38, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 
-  --label-primary: #1f242b;
-  --label-secondary: #4e5662;
-  --label-tertiary: #717a87;
+  --label-primary: #181c22;
+  --label-secondary: #3f4752;
+  --label-tertiary: #5d6673;
 
   --accent-color: #2f6fa5;
   --accent-hover: #255d8d;
@@ -34,18 +34,18 @@
 }
 
 html.dark {
-  --glass-ivory: rgba(18, 24, 34, 0.42);
-  --glass-surface: rgba(18, 24, 34, 0.42);
-  --glass-surface-strong: rgba(18, 24, 34, 0.42);
-  --glass-panel: rgba(18, 24, 34, 0.42);
-  --glass-border: rgba(255, 255, 255, 0.18);
-  --glass-border-subtle: rgba(255, 255, 255, 0.13);
-  --glass-shadow: 0 16px 48px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  --glass-shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --glass-ivory: rgba(16, 22, 32, 0.76);
+  --glass-surface: rgba(16, 22, 32, 0.76);
+  --glass-surface-strong: rgba(16, 22, 32, 0.8);
+  --glass-panel: rgba(16, 22, 32, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.24);
+  --glass-border-subtle: rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --glass-shadow-sm: 0 10px 28px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 
-  --label-primary: #f4f1ec;
-  --label-secondary: #c0c6ce;
-  --label-tertiary: #8e96a2;
+  --label-primary: #f7f5f0;
+  --label-secondary: #d0d5dd;
+  --label-tertiary: #a2aab6;
 
   --accent-color: #6ca6d9;
   --accent-hover: #83b6e3;
@@ -97,11 +97,16 @@ body {
 .glass-composer,
 .glass-circle,
 .glass-sub {
-  background: var(--glass-surface);
-  backdrop-filter: blur(18px) saturate(145%);
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  background-color: var(--glass-surface);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
+}
+
+.glass-panel,
+.glass-composer {
+  background-color: var(--glass-panel);
 }
 
 .glass-bar,

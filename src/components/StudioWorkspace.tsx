@@ -129,7 +129,7 @@ export function StudioWorkspace({
 
   return (
     <div
-      className={`h-full w-full flex flex-col justify-start items-center px-4 sm:px-8 md:pl-20 md:pr-8 pb-20 md:pb-6 overflow-hidden transition-all duration-300 ${
+      className={`h-full w-full flex flex-col justify-start items-center px-4 sm:px-8 md:pl-20 md:pr-8 pb-20 md:pb-6 transition-all duration-300 ${
         showOutputPanel ? "pt-[28vh] md:pt-[31vh]" : "pt-[56vh] md:pt-[55vh]"
       }`}
     >
