@@ -110,7 +110,7 @@ export function mapUserSettingsRow(row: UserSettingsRow): AppSettings {
   const theme: ThemePreference =
     row.theme === "light" || row.theme === "dark" || row.theme === "system"
       ? row.theme
-      : "light";
+      : "dark";
   return {
     theme,
     demoMode: Boolean(row.demo_mode),

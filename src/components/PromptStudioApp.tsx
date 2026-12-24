@@ -539,7 +539,7 @@ export function PromptStudioApp() {
         {dataError && (
           <div
             role="status"
-            className="glass-bar fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-40 rounded-full px-4 py-1.5 flex items-center gap-3 text-[12px] font-medium text-primary max-w-[calc(100%-2rem)]"
+            className="glass-bar fixed top-16 md:top-auto md:bottom-5 inset-x-0 mx-auto w-fit z-40 rounded-full px-4 py-1.5 flex items-center gap-3 text-[12px] font-medium text-primary max-w-[calc(100%-2rem)]"
           >
             <span className="truncate">{dataError}</span>
             <button

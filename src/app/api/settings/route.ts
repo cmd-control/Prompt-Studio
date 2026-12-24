@@ -60,7 +60,7 @@ export async function PUT(request: Request) {
   const theme: ThemePreference =
     body.theme === "light" || body.theme === "dark" || body.theme === "system"
       ? body.theme
-      : "light";
+      : "dark";
 
   const { data, error } = await admin.client
     .from("user_settings")

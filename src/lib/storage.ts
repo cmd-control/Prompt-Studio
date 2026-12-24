@@ -4,7 +4,7 @@ export const HISTORY_STORAGE_KEY = "prompt-studio-history-v1";
 export const SETTINGS_STORAGE_KEY = "prompt-studio-settings-v1";
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  theme: "light",
+  theme: "dark",
   demoMode: false,
   displayName: "Ayush",
 };
@@ -150,7 +150,7 @@ export function loadSettings(storage?: Storage): AppSettings {
       theme:
         parsed.theme === "light" || parsed.theme === "dark" || parsed.theme === "system"
           ? parsed.theme
-          : "light",
+          : "dark",
       demoMode: Boolean(parsed.demoMode),
       displayName: typeof parsed.displayName === "string" ? parsed.displayName : "",
     };

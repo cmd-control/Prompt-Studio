@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${manrope.variable} h-full`}
+      className={`${inter.variable} ${manrope.variable} h-full dark`}
       suppressHydrationWarning
     >
       <body className="h-[100dvh] overflow-hidden font-sans text-primary antialiased">

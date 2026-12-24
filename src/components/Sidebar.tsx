@@ -135,7 +135,7 @@ export function Sidebar({
       {/* Mobile: four separate floating circles in a compact bottom arrangement */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-[max(0.875rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30 flex items-center gap-3.5"
+        className="md:hidden fixed inset-x-0 bottom-0 z-50 flex items-center justify-center gap-3.5 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 pointer-events-none"
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeSection === item.id;
@@ -147,7 +147,7 @@ export function Sidebar({
               onClick={() => onSelect(item.id)}
               aria-label={item.label}
               aria-current={isActive ? "page" : undefined}
-              className={`apple-focus relative flex h-11 w-11 items-center justify-center rounded-full transition-all duration-200 active:scale-95 ${
+              className={`apple-focus pointer-events-auto cursor-pointer touch-manipulation select-none relative flex h-12 w-12 items-center justify-center rounded-full transition-transform duration-150 active:scale-90 ${
                 isActive
                   ? "shadow-lg border border-transparent"
                   : "glass-circle text-primary"
@@ -164,7 +164,7 @@ export function Sidebar({
               <NavIcon id={item.id} />
               {count > 0 && (
                 <span
-                  className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full text-[10px] font-semibold leading-[16px] text-center tabular-nums"
+                  className="pointer-events-none absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full text-[10px] font-semibold leading-[16px] text-center tabular-nums"
                   style={{
                     backgroundColor: isActive ? "var(--accent-color)" : "var(--label-primary)",
                     color: "#faf7f2",
