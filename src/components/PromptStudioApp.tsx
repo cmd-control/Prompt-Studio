@@ -259,18 +259,84 @@ export function PromptStudioApp() {
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden">
-      {/* Full-viewport crisp alpine mountain landscape */}
+      {/* Layer 1: Full-HD crisp mountain background (zero blur) */}
       <img
-        src="/images/alpine-hero.jpg"
+        src="/images/mountain-hero.jpg"
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover object-[center_42%] select-none pointer-events-none"
+        className="absolute inset-0 z-0 h-full w-full object-cover object-center select-none pointer-events-none"
       />
 
-      {/* Restrained atmospheric gradient scrim for legibility without muting mountain detail */}
+      {/* Layer 2: Hero typography with blurry atmospheric depth effect BEHIND the mountain peak */}
+      {activeSection === "studio" && (
+        <div
+          className={`pointer-events-none select-none absolute inset-x-0 z-[2] flex justify-center px-6 md:pl-20 md:pr-8 transition-all duration-300 ${
+            outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
+              ? "top-[12%] md:top-[13%]"
+              : "top-[15%] md:top-[17%]"
+          }`}
+        >
+          <div className="relative inline-block text-center max-w-5xl">
+            {/* Back atmospheric echo layer — pale blue-white, soft blur, downward offset */}
+            <span
+              aria-hidden="true"
+              className="font-display block font-semibold tracking-[-0.03em] leading-[1.02] text-[clamp(2.4rem,6.2vw,5.4rem)]"
+              style={{
+                color: "rgba(218, 234, 255, 0.58)",
+                filter: "blur(16px)",
+                transform: "translateY(10px)",
+              }}
+            >
+              Your Personal AI
+              <br />
+              Prompt Engineer
+            </span>
+
+            {/* Mid frosted-blur layer — dreamy blurry font edge like reference */}
+            <span
+              aria-hidden="true"
+              className="font-display absolute inset-0 font-semibold tracking-[-0.03em] leading-[1.02] text-[clamp(2.4rem,6.2vw,5.4rem)]"
+              style={{
+                color: "rgba(255, 255, 255, 0.5)",
+                filter: "blur(2.8px)",
+              }}
+            >
+              Your Personal AI
+              <br />
+              Prompt Engineer
+            </span>
+
+            {/* Front translucent soft-focus readable layer */}
+            <h1
+              className="font-display absolute inset-0 font-semibold tracking-[-0.03em] leading-[1.02] text-[clamp(2.4rem,6.2vw,5.4rem)]"
+              style={{
+                color: "rgba(250, 248, 244, 0.84)",
+                filter: "blur(0.45px)",
+                textShadow: "0 2px 20px rgba(18, 28, 42, 0.28)",
+              }}
+            >
+              Your Personal AI
+              <br />
+              Prompt Engineer
+            </h1>
+          </div>
+        </div>
+      )}
+
+      {/* Layer 3: Crisp mountain peak foreground cutout (overlaps IN FRONT of lower hero text) */}
+      {activeSection === "studio" && (
+        <img
+          src="/images/mountain-peak-cutout.png"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 z-[3] h-full w-full object-cover object-center select-none pointer-events-none"
+        />
+      )}
+
+      {/* Layer 4: Minimal atmospheric scrim so image stays crisp & unblurred */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+        className="absolute inset-0 z-[4] pointer-events-none transition-opacity duration-300"
         style={{ background: "var(--hero-scrim)" }}
       />
 

@@ -149,65 +149,21 @@ export function StudioWorkspace({
   };
 
   return (
-    <div className="h-full w-full flex flex-col justify-between md:justify-center items-center px-4 sm:px-8 md:pl-20 md:pr-8 pt-20 pb-20 md:pt-20 md:pb-8 overflow-hidden">
-      {/* Hero heading directly over the sky — zero box/pill/card behind it */}
-      <div
-        className={`w-full max-w-5xl text-center transition-all duration-300 ${
+    <div className="h-full w-full flex flex-col justify-end items-center px-4 sm:px-8 md:pl-20 md:pr-8 pt-20 pb-20 md:pt-20 md:pb-10 overflow-hidden">
+      {/* Supporting line resting cleanly over the crisp mountain foothills */}
+      <p
+        className={`w-full max-w-5xl text-center font-normal tracking-[-0.01em] transition-all duration-300 ${
           showOutputPanel
-            ? "mb-5 md:mb-6"
-            : isExpanded
-            ? "mb-6 md:mb-8"
-            : "mb-8 md:mb-10"
+            ? "mb-3 text-[13.5px] md:text-[14.5px]"
+            : "mb-5 text-[14.5px] md:text-[16.5px]"
         }`}
+        style={{
+          color: "rgba(250, 247, 242, 0.94)",
+          textShadow: "0 1px 12px rgba(10, 14, 20, 0.72)",
+        }}
       >
-        <div className="relative inline-block">
-          {/* Back echo copy — pale blue-white, blurred, offset downward */}
-          <span
-            aria-hidden="true"
-            className={`font-display block select-none pointer-events-none font-semibold tracking-[-0.03em] leading-[1.06] ${
-              showOutputPanel
-                ? "text-[clamp(1.75rem,3.4vw,2.85rem)]"
-                : "text-[clamp(2.1rem,4.7vw,4.15rem)]"
-            }`}
-            style={{
-              color: "rgba(220, 236, 255, 0.56)",
-              filter: "blur(13px)",
-              transform: "translateY(9px)",
-            }}
-          >
-            Your Personal AI Prompt Engineer
-          </span>
-
-          {/* Front sharp copy — warm ivory-white, lightly translucent */}
-          <h1
-            className={`font-display absolute inset-0 font-semibold tracking-[-0.03em] leading-[1.06] ${
-              showOutputPanel
-                ? "text-[clamp(1.75rem,3.4vw,2.85rem)]"
-                : "text-[clamp(2.1rem,4.7vw,4.15rem)]"
-            }`}
-            style={{
-              color: "rgba(253, 251, 247, 0.94)",
-              textShadow: "0 2px 18px rgba(18, 28, 42, 0.34)",
-            }}
-          >
-            Your Personal AI Prompt Engineer
-          </h1>
-        </div>
-
-        <p
-          className={`mx-auto max-w-2xl font-normal tracking-[-0.01em] ${
-            showOutputPanel
-              ? "mt-2 text-[13.5px] md:text-[15px]"
-              : "mt-3 text-[14.5px] md:text-[17px]"
-          }`}
-          style={{
-            color: "rgba(250, 247, 242, 0.9)",
-            textShadow: "0 1px 10px rgba(16, 24, 34, 0.48)",
-          }}
-        >
-          Turn unfinished thoughts into precise prompts that get better results.
-        </p>
-      </div>
+        Turn unfinished thoughts into precise prompts that get better results.
+      </p>
 
       {/* Concise status notices (non-blocking, compact) */}
       {(showConfigNotice || error || fallbackNotice) && (

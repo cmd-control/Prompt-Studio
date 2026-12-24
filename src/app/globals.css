@@ -24,9 +24,9 @@
 
   --hero-scrim: linear-gradient(
     180deg,
-    rgba(28, 42, 62, 0.24) 0%,
-    rgba(35, 51, 38, 0.08) 42%,
-    rgba(20, 28, 26, 0.38) 100%
+    rgba(22, 32, 46, 0.14) 0%,
+    rgba(0, 0, 0, 0) 42%,
+    rgba(10, 14, 18, 0.22) 100%
   );
   --nav-active-bg: rgba(31, 36, 43, 0.88);
   --nav-active-fg: #faf7f2;
@@ -55,9 +55,9 @@ html.dark {
 
   --hero-scrim: linear-gradient(
     180deg,
-    rgba(10, 16, 26, 0.56) 0%,
-    rgba(14, 22, 20, 0.38) 46%,
-    rgba(8, 12, 14, 0.66) 100%
+    rgba(10, 16, 26, 0.38) 0%,
+    rgba(14, 22, 20, 0.18) 46%,
+    rgba(8, 12, 14, 0.44) 100%
   );
   --nav-active-bg: rgba(244, 241, 236, 0.92);
   --nav-active-fg: #1b2026;
