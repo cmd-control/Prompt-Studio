@@ -53,6 +53,9 @@ export function PromptStudioApp() {
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
 
+  const [dataError, setDataError] = useState<string | null>(null);
+  const [cloudSyncEnabled, setCloudSyncEnabled] = useState(false);
+
   const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -73,6 +76,35 @@ export function PromptStudioApp() {
           model: "gemini-3.5-flash-lite",
           provider: "Google Gemini",
         });
+      });
+
+    // Load cloud prompts and settings from Supabase (no login screen required)
+    Promise.all([fetch("/api/prompts"), fetch("/api/settings")])
+      .then(async ([promptsRes, settingsRes]) => {
+        if (promptsRes.ok && settingsRes.ok) {
+          const pData = (await promptsRes.json()) as { prompts?: SavedPrompt[] };
+          const sData = (await settingsRes.json()) as { settings?: AppSettings };
+          if (Array.isArray(pData.prompts)) {
+            setHistory(pData.prompts);
+          }
+          if (sData.settings) {
+            setSettings(sData.settings);
+          }
+          setCloudSyncEnabled(true);
+          setDataError(null);
+          return;
+        }
+        if (promptsRes.status === 503 || settingsRes.status === 503) {
+          const errJson = (await promptsRes.json().catch(() => ({}))) as { error?: string };
+          setDataError(
+            errJson.error ||
+              "Add SUPABASE_SERVICE_ROLE_KEY to .env.local to sync with Supabase tables without login."
+          );
+          setCloudSyncEnabled(false);
+        }
+      })
+      .catch(() => {
+        setCloudSyncEnabled(false);
       });
 
     return () => cancelAnimationFrame(frameId);
@@ -110,6 +142,20 @@ export function PromptStudioApp() {
     if (next.demoMode && errorCode === "API_KEY_MISSING") {
       setError(null);
       setErrorCode(null);
+    }
+    if (cloudSyncEnabled) {
+      fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(next),
+      })
+        .then(async (res) => {
+          if (!res.ok) {
+            const err = (await res.json().catch(() => ({}))) as { error?: string };
+            setDataError(err.error || "Unable to save settings to Supabase.");
+          }
+        })
+        .catch(() => setDataError("Unable to reach Supabase to save settings."));
     }
   };
 
@@ -188,8 +234,49 @@ export function PromptStudioApp() {
     setActiveSavedId(null);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!generatedPrompt.trim()) return;
+
+    if (cloudSyncEnabled) {
+      try {
+        if (activeSavedId) {
+          const res = await fetch(`/api/prompts/${activeSavedId}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              originalInput: input || "Custom Prompt",
+              generatedPrompt,
+              clarifications: clarifications.length ? clarifications : undefined,
+            }),
+          });
+          if (!res.ok) throw new Error("Unable to update prompt in Supabase.");
+          const data = (await res.json()) as { prompt: SavedPrompt };
+          setHistory((prev) =>
+            prev.map((item) => (item.id === data.prompt.id ? data.prompt : item))
+          );
+          return;
+        }
+
+        const res = await fetch("/api/prompts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            originalInput: input || "Custom Prompt",
+            generatedPrompt,
+            clarifications: clarifications.length ? clarifications : undefined,
+          }),
+        });
+        if (!res.ok) throw new Error("Unable to save prompt to Supabase.");
+        const data = (await res.json()) as { prompt: SavedPrompt };
+        setActiveSavedId(data.prompt.id);
+        setHistory((prev) => [data.prompt, ...prev]);
+        return;
+      } catch (err) {
+        setDataError(err instanceof Error ? err.message : "Unable to save prompt.");
+        return;
+      }
+    }
+
     const existing = activeSavedId
       ? history.find((item) => item.id === activeSavedId)
       : undefined;
@@ -225,22 +312,82 @@ export function PromptStudioApp() {
     setActiveSection("studio");
   };
 
-  const handleToggleFavorite = (id: string) => {
-    updateHistory(toggleFavoritePrompt(history, id));
+  const handleToggleFavorite = async (id: string) => {
+    const target = history.find((item) => item.id === id);
+    if (!target) return;
+    const nextFavorite = !target.isFavorite;
+    const optimistic = toggleFavoritePrompt(history, id);
+    updateHistory(optimistic);
+
+    if (cloudSyncEnabled) {
+      try {
+        const res = await fetch(`/api/prompts/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ isFavorite: nextFavorite }),
+        });
+        if (!res.ok) throw new Error("Unable to update favorite status.");
+        const data = (await res.json()) as { prompt: SavedPrompt };
+        setHistory((prev) =>
+          prev.map((item) => (item.id === data.prompt.id ? data.prompt : item))
+        );
+      } catch (err) {
+        setHistory(history);
+        setDataError(err instanceof Error ? err.message : "Unable to update favorite.");
+      }
+    }
   };
 
-  const handleRenamePrompt = (id: string, title: string) => {
+  const handleRenamePrompt = async (id: string, title: string) => {
+    if (!title.trim()) return;
+    if (cloudSyncEnabled) {
+      try {
+        const res = await fetch(`/api/prompts/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title }),
+        });
+        if (!res.ok) throw new Error("Unable to rename prompt.");
+        const data = (await res.json()) as { prompt: SavedPrompt };
+        setHistory((prev) =>
+          prev.map((item) => (item.id === data.prompt.id ? data.prompt : item))
+        );
+      } catch (err) {
+        setDataError(err instanceof Error ? err.message : "Unable to rename prompt.");
+      }
+      return;
+    }
     updateHistory(renameSavedPrompt(history, id, title));
   };
 
-  const handleDeletePrompt = (id: string) => {
+  const handleDeletePrompt = async (id: string) => {
+    if (cloudSyncEnabled) {
+      try {
+        const res = await fetch(`/api/prompts/${id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error("Unable to delete prompt.");
+        if (activeSavedId === id) setActiveSavedId(null);
+        setHistory((prev) => prev.filter((item) => item.id !== id));
+      } catch (err) {
+        setDataError(err instanceof Error ? err.message : "Unable to delete prompt.");
+      }
+      return;
+    }
     if (activeSavedId === id) {
       setActiveSavedId(null);
     }
     updateHistory(deleteSavedPrompt(history, id));
   };
 
-  const handleClearHistory = () => {
+  const handleClearHistory = async () => {
+    if (cloudSyncEnabled) {
+      try {
+        const res = await fetch("/api/prompts", { method: "DELETE" });
+        if (!res.ok) throw new Error("Unable to clear saved prompts.");
+      } catch (err) {
+        setDataError(err instanceof Error ? err.message : "Unable to clear history.");
+        return;
+      }
+    }
     window.localStorage.removeItem(HISTORY_STORAGE_KEY);
     setActiveSavedId(null);
     setHistory([]);
@@ -389,6 +536,22 @@ export function PromptStudioApp() {
 
       {/* Active view */}
       <main className="relative z-10 h-full w-full overflow-hidden">
+        {dataError && (
+          <div
+            role="status"
+            className="glass-bar fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-40 rounded-full px-4 py-1.5 flex items-center gap-3 text-[12px] font-medium text-primary max-w-[calc(100%-2rem)]"
+          >
+            <span className="truncate">{dataError}</span>
+            <button
+              type="button"
+              onClick={() => setDataError(null)}
+              aria-label="Dismiss notice"
+              className="text-secondary hover:text-primary shrink-0"
+            >
+              ×
+            </button>
+          </div>
+        )}
         {activeSection === "studio" && (
           <StudioWorkspace
             input={input}
