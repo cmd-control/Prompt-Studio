@@ -272,8 +272,8 @@ export function PromptStudioApp() {
         <div
           className={`pointer-events-none select-none absolute inset-x-0 z-[2] flex justify-center px-6 md:pl-20 md:pr-8 transition-all duration-300 ${
             outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-              ? "top-[16%] md:top-[17%]"
-              : "top-[20%] md:top-[22%]"
+              ? "top-[20%] md:top-[22%]"
+              : "top-[27%] md:top-[29%]"
           }`}
         >
           <div className="relative inline-block text-center max-w-5xl">

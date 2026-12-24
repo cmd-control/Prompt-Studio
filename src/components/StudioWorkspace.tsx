@@ -149,21 +149,11 @@ export function StudioWorkspace({
   };
 
   return (
-    <div className="h-full w-full flex flex-col justify-center items-center px-4 sm:px-8 md:pl-20 md:pr-8 pt-[24vh] md:pt-[22vh] pb-20 md:pb-8 overflow-hidden">
-      {/* Supporting line resting cleanly near the hero fonts and peaks */}
-      <p
-        className={`w-full max-w-5xl text-center font-normal tracking-[-0.01em] transition-all duration-300 ${
-          showOutputPanel
-            ? "mb-3 text-[13.5px] md:text-[14.5px]"
-            : "mb-4 text-[14.5px] md:text-[16.5px]"
-        }`}
-        style={{
-          color: "rgba(252, 250, 246, 0.96)",
-          textShadow: "0 1px 14px rgba(16, 22, 34, 0.68)",
-        }}
-      >
-        Turn unfinished thoughts into precise prompts that get better results.
-      </p>
+    <div
+      className={`h-full w-full flex flex-col justify-start items-center px-4 sm:px-8 md:pl-20 md:pr-8 pb-20 md:pb-6 overflow-hidden transition-all duration-300 ${
+        showOutputPanel ? "pt-[34vh] md:pt-[36vh]" : "pt-[56vh] md:pt-[55vh]"
+      }`}
+    >
 
       {/* Concise status notices (non-blocking, compact) */}
       {(showConfigNotice || error || fallbackNotice) && (
@@ -289,8 +279,8 @@ export function StudioWorkspace({
                 onChange={(e) => onInputChange(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Describe what you want to create, solve, or understand…"
-                className={`soft-scroll w-full resize-none bg-transparent px-5 py-2 text-[14.5px] leading-[1.6] text-primary placeholder:text-tertiary focus:outline-none overflow-y-auto ${
-                  showOutputPanel ? "flex-1 min-h-[110px]" : "h-[160px] md:h-[220px]"
+                className={`soft-scroll w-full resize-none bg-white/25 dark:bg-black/20 backdrop-blur-lg px-5 py-3 text-[14.5px] leading-[1.6] text-primary placeholder:text-secondary focus:outline-none overflow-y-auto transition-all duration-300 ${
+                  showOutputPanel ? "flex-1 min-h-[110px]" : "h-[160px] md:h-[200px]"
                 }`}
               />
 
