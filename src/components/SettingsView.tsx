@@ -27,10 +27,10 @@ export function SettingsView({
   const [confirmClear, setConfirmClear] = useState(false);
 
   return (
-    <div className="h-full w-full flex items-start justify-center px-4 sm:px-8 md:pl-20 md:pr-8 pt-20 pb-20 md:pt-22 md:pb-8 overflow-hidden">
+    <div className="h-full w-full flex items-start justify-center px-3 sm:px-8 md:pl-20 md:pr-8 pt-16 sm:pt-20 pb-24 md:pt-22 md:pb-8 overflow-hidden">
       <section
         aria-label="Settings"
-        className="glass-panel animate-panel-reveal w-full max-w-2xl max-h-[calc(100dvh-11rem)] md:max-h-[calc(100dvh-7.5rem)] rounded-[26px] flex flex-col overflow-hidden"
+        className="glass-panel animate-panel-reveal w-full max-w-2xl max-h-[calc(100dvh-10.5rem)] md:max-h-[calc(100dvh-7.5rem)] rounded-[22px] sm:rounded-[26px] flex flex-col overflow-hidden"
       >
         <div
           className="px-6 py-4 border-b shrink-0"

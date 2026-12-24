@@ -406,24 +406,24 @@ export function PromptStudioApp() {
       {/* Layer 2: Hero typography — wider, larger, always above both boxes */}
       {activeSection === "studio" && (
         <div
-          className={`pointer-events-none select-none absolute inset-x-0 z-[2] flex justify-center px-4 md:pl-20 md:pr-8 transition-all duration-300 ${
+          className={`pointer-events-none select-none absolute inset-x-0 z-[2] flex justify-center px-5 md:pl-20 md:pr-8 transition-all duration-300 ${
             outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-              ? "top-[10.5%] md:top-[11%]"
-              : "top-[24%] md:top-[25%]"
+              ? "top-[10%] sm:top-[10.5%] md:top-[11%]"
+              : "top-[20%] sm:top-[23%] md:top-[25%]"
           }`}
         >
           <div className="relative inline-block text-center max-w-6xl w-full">
             <span
               aria-hidden="true"
-              className={`font-display block font-semibold tracking-[0.015em] leading-[1.03] origin-center scale-x-[1.05] transition-all duration-300 ${
+              className={`font-display block font-semibold tracking-[0.01em] md:tracking-[0.015em] leading-[1.06] md:leading-[1.03] origin-center md:scale-x-[1.05] transition-all duration-300 ${
                 outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "text-[clamp(1.85rem,3.9vw,3.45rem)]"
-                  : "text-[clamp(2.5rem,6.8vw,6rem)]"
+                  ? "text-[clamp(1.45rem,5vw,3.45rem)]"
+                  : "text-[clamp(1.95rem,7.8vw,6rem)]"
               }`}
               style={{
                 color: "rgba(222, 232, 250, 0.62)",
-                filter: "blur(16px)",
-                transform: "translateY(10px) scaleX(1.05)",
+                filter: "blur(14px)",
+                transform: "translateY(8px)",
               }}
             >
               Your Personal AI
@@ -433,14 +433,14 @@ export function PromptStudioApp() {
 
             <span
               aria-hidden="true"
-              className={`font-display absolute inset-0 font-semibold tracking-[0.015em] leading-[1.03] origin-center scale-x-[1.05] transition-all duration-300 ${
+              className={`font-display absolute inset-0 font-semibold tracking-[0.01em] md:tracking-[0.015em] leading-[1.06] md:leading-[1.03] origin-center md:scale-x-[1.05] transition-all duration-300 ${
                 outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "text-[clamp(1.85rem,3.9vw,3.45rem)]"
-                  : "text-[clamp(2.5rem,6.8vw,6rem)]"
+                  ? "text-[clamp(1.45rem,5vw,3.45rem)]"
+                  : "text-[clamp(1.95rem,7.8vw,6rem)]"
               }`}
               style={{
                 color: "rgba(255, 255, 255, 0.56)",
-                filter: "blur(2.8px)",
+                filter: "blur(2.6px)",
               }}
             >
               Your Personal AI
@@ -449,10 +449,10 @@ export function PromptStudioApp() {
             </span>
 
             <h1
-              className={`font-display absolute inset-0 font-semibold tracking-[0.015em] leading-[1.03] origin-center scale-x-[1.05] transition-all duration-300 ${
+              className={`font-display absolute inset-0 font-semibold tracking-[0.01em] md:tracking-[0.015em] leading-[1.06] md:leading-[1.03] origin-center md:scale-x-[1.05] transition-all duration-300 ${
                 outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "text-[clamp(1.85rem,3.9vw,3.45rem)]"
-                  : "text-[clamp(2.5rem,6.8vw,6rem)]"
+                  ? "text-[clamp(1.45rem,5vw,3.45rem)]"
+                  : "text-[clamp(1.95rem,7.8vw,6rem)]"
               }`}
               style={{
                 color: "rgba(252, 250, 248, 0.92)",
@@ -486,16 +486,16 @@ export function PromptStudioApp() {
       />
 
       {/* Separate floating top pills */}
-      <header className="animate-bar-entrance fixed top-4 left-4 right-4 z-30 flex justify-center pointer-events-none">
-        <div className="w-full max-w-5xl flex items-center justify-between gap-3">
+      <header className="animate-bar-entrance fixed top-3 sm:top-4 left-3 right-3 sm:left-4 sm:right-4 z-30 flex justify-center pointer-events-none">
+        <div className="w-full max-w-5xl flex items-center justify-between gap-2 sm:gap-3">
           {/* Left floating pill: Ayush / Personal Prompt Workspace */}
           <button
             type="button"
             onClick={() => setActiveSection("settings")}
-            className="glass-bar apple-focus pointer-events-auto inline-flex items-center gap-2.5 rounded-full pl-2 pr-4 h-11 text-left hover:opacity-90 transition-opacity min-w-0"
+            className="glass-bar apple-focus pointer-events-auto inline-flex items-center gap-2 sm:gap-2.5 rounded-full pl-1.5 pr-3 sm:pl-2 sm:pr-4 h-10 sm:h-11 text-left hover:opacity-90 transition-opacity min-w-0"
           >
             <span
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11.5px] font-semibold tracking-tight"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] sm:text-[11.5px] font-semibold tracking-tight"
               style={{
                 backgroundColor: "var(--nav-active-bg)",
                 color: "var(--nav-active-fg)",
@@ -505,7 +505,7 @@ export function PromptStudioApp() {
               {initials}
             </span>
             <span className="min-w-0 leading-tight">
-              <span className="block text-[12.5px] font-semibold text-primary truncate">
+              <span className="block text-[12px] sm:text-[12.5px] font-semibold text-primary truncate">
                 {displayName}
               </span>
               <span className="hidden sm:block text-[11px] text-secondary truncate">
@@ -515,11 +515,11 @@ export function PromptStudioApp() {
           </button>
 
           {/* Right separate floating pills */}
-          <div className="pointer-events-auto flex items-center gap-2.5 text-[11.5px] font-medium text-primary shrink-0">
+          <div className="pointer-events-auto flex items-center gap-2 sm:gap-2.5 text-[11px] sm:text-[11.5px] font-medium text-primary shrink-0">
             <span className="glass-bar hidden sm:inline-flex items-center rounded-full px-3.5 h-9 text-secondary">
               Private workspace
             </span>
-            <span className="glass-bar inline-flex items-center rounded-full px-3.5 h-9 text-secondary">
+            <span className="glass-bar inline-flex items-center rounded-full px-3 sm:px-3.5 h-8 sm:h-9 text-secondary">
               RISEN enabled
             </span>
           </div>

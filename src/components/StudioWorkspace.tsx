@@ -134,8 +134,10 @@ export function StudioWorkspace({
 
   return (
     <div
-      className={`h-full w-full flex flex-col justify-start items-center px-4 sm:px-8 md:pl-20 md:pr-8 pb-20 md:pb-6 transition-all duration-300 ${
-        showOutputPanel ? "pt-[28vh] md:pt-[31vh]" : "pt-[56vh] md:pt-[55vh]"
+      className={`h-full w-full flex flex-col justify-start items-center px-3 sm:px-8 md:pl-20 md:pr-8 pb-24 md:pb-6 transition-all duration-300 ${
+        showOutputPanel
+          ? "pt-[21vh] sm:pt-[25vh] lg:pt-[31vh] overflow-y-auto soft-scroll lg:overflow-hidden"
+          : "pt-[48vh] sm:pt-[52vh] md:pt-[55vh] overflow-hidden"
       }`}
     >
 
@@ -205,7 +207,7 @@ export function StudioWorkspace({
       <div
         className={`w-full max-w-5xl min-h-0 flex flex-col ${
           showOutputPanel
-            ? "lg:flex-row lg:items-stretch gap-4 flex-1 max-h-[420px] md:max-h-[440px]"
+            ? "lg:flex-row lg:items-stretch gap-3 sm:gap-4 lg:flex-1 lg:max-h-[440px]"
             : "items-center"
         }`}
       >
@@ -227,10 +229,10 @@ export function StudioWorkspace({
           }}
           className={`glass-composer w-full flex flex-col transition-all duration-300 ease-out overflow-hidden ${
             showOutputPanel
-              ? "lg:w-[44%] rounded-[24px] min-h-[180px] lg:min-h-0 lg:h-full"
+              ? "lg:w-[44%] rounded-[22px] sm:rounded-[24px] min-h-[145px] lg:min-h-0 lg:h-full"
               : isExpanded
-              ? "max-w-3xl rounded-[26px]"
-              : "max-w-2xl rounded-[30px] cursor-text"
+              ? "max-w-3xl rounded-[24px] sm:rounded-[26px]"
+              : "max-w-2xl rounded-[28px] sm:rounded-[30px] cursor-text"
           }`}
         >
           {isExpanded || showOutputPanel ? (
@@ -361,7 +363,7 @@ export function StudioWorkspace({
         {showOutputPanel && (
           <section
             aria-labelledby="generated-prompt-heading"
-            className="glass-panel animate-panel-reveal w-full lg:w-[56%] flex-1 min-h-0 flex flex-col rounded-[24px] overflow-hidden"
+            className="glass-panel animate-panel-reveal w-full lg:w-[56%] lg:flex-1 min-h-[260px] lg:min-h-0 flex flex-col rounded-[22px] sm:rounded-[24px] overflow-hidden"
           >
             <div
               className="flex items-center justify-between px-5 py-3 border-b shrink-0"
@@ -431,7 +433,7 @@ export function StudioWorkspace({
               <div
                 role="toolbar"
                 aria-label="Prompt actions"
-                className="flex flex-wrap items-center justify-between gap-1.5 px-4 py-2.5 border-t shrink-0"
+                className="flex flex-wrap items-center justify-between gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 border-t shrink-0"
                 style={{ borderColor: "var(--glass-border-subtle)" }}
               >
                 <div className="flex flex-wrap items-center gap-1">

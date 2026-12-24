@@ -135,7 +135,7 @@ export function Sidebar({
       {/* Mobile: four separate floating circles in a compact bottom arrangement */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3.5"
+        className="md:hidden fixed bottom-[max(0.875rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30 flex items-center gap-3.5"
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeSection === item.id;
