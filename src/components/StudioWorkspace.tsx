@@ -51,6 +51,7 @@ export function StudioWorkspace({
   onOpenSettings,
 }: StudioWorkspaceProps) {
   const [composerExpanded, setComposerExpanded] = useState(false);
+  const [focusOnExpand, setFocusOnExpand] = useState(false);
   const [copied, setCopied] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -63,10 +64,11 @@ export function StudioWorkspace({
   const isExpanded = composerExpanded || input.length > 0;
 
   useEffect(() => {
-    if (composerExpanded && inputRef.current) {
+    if (composerExpanded && focusOnExpand && inputRef.current) {
       inputRef.current.focus();
+      setFocusOnExpand(false);
     }
-  }, [composerExpanded]);
+  }, [composerExpanded, focusOnExpand]);
 
   const handleCopy = async () => {
     if (!hasPrompt) return;
@@ -122,8 +124,11 @@ export function StudioWorkspace({
   };
 
   const handleComposerOpen = () => {
+    setFocusOnExpand(true);
     if (!composerExpanded) {
       setComposerExpanded(true);
+    } else if (inputRef.current) {
+      inputRef.current.focus();
     }
   };
 
@@ -212,13 +217,12 @@ export function StudioWorkspace({
             if (!composerExpanded) setComposerExpanded(true);
           }}
           onMouseLeave={() => {
-            if (
-              !input.trim() &&
-              !isGenerating &&
-              !showOutputPanel &&
-              document.activeElement !== inputRef.current
-            ) {
+            if (!input.trim() && !isGenerating && !showOutputPanel) {
+              setFocusOnExpand(false);
               setComposerExpanded(false);
+              if (document.activeElement === inputRef.current) {
+                inputRef.current?.blur();
+              }
             }
           }}
           className={`glass-composer w-full flex flex-col transition-all duration-300 ease-out overflow-hidden ${
@@ -339,7 +343,7 @@ export function StudioWorkspace({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setComposerExpanded(true);
+                  handleComposerOpen();
                 }}
                 aria-label="Open prompt editor"
                 className="apple-focus flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white active:scale-95 transition-all hover:opacity-90"
