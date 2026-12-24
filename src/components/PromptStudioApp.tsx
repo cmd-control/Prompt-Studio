@@ -415,10 +415,10 @@ export function PromptStudioApp() {
           <div className="hero-interactive-mobile relative inline-block text-center max-w-7xl w-full pointer-events-auto md:pointer-events-none active:scale-[1.03] transition-transform duration-200">
             <span
               aria-hidden="true"
-              className={`font-display block font-bold md:font-semibold tracking-[0.03em] md:tracking-[0.028em] leading-[1.05] md:leading-[1.03] origin-center translate-y-2 scale-x-[1.11] md:scale-x-[1.1] transition-all duration-300 blur-[10px] md:blur-[15px] ${
+              className={`font-display block font-bold md:font-semibold tracking-[0.03em] md:tracking-[0.028em] leading-[1.2] md:leading-[1.03] origin-center translate-y-2 scale-x-[1.14] scale-y-[1.22] md:scale-x-[1.1] md:scale-y-100 transition-all duration-300 blur-[10px] md:blur-[15px] ${
                 outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "text-[clamp(1.65rem,6.6vw,2.6rem)] md:text-[clamp(1.9rem,4vw,3.55rem)]"
-                  : "text-[clamp(2.2rem,9.1vw,3.5rem)] md:text-[clamp(2.65rem,7vw,6.25rem)]"
+                  ? "text-[clamp(1.6rem,6.4vw,2.5rem)] md:text-[clamp(1.9rem,4vw,3.55rem)]"
+                  : "text-[clamp(2.15rem,9.2vw,3.4rem)] md:text-[clamp(2.65rem,7vw,6.25rem)]"
               }`}
               style={{
                 color: "rgba(218, 232, 255, 0.62)",
@@ -446,10 +446,10 @@ export function PromptStudioApp() {
             </span>
 
             <h1
-              className={`font-display absolute inset-0 font-bold md:font-semibold tracking-[0.03em] md:tracking-[0.028em] leading-[1.05] md:leading-[1.03] origin-center scale-x-[1.11] md:scale-x-[1.1] transition-all duration-300 blur-none md:blur-[0.45px] ${
+              className={`font-display absolute inset-0 font-bold md:font-semibold tracking-[0.03em] md:tracking-[0.028em] leading-[1.2] md:leading-[1.03] origin-center scale-x-[1.14] scale-y-[1.22] md:scale-x-[1.1] md:scale-y-100 transition-all duration-300 blur-none md:blur-[0.45px] ${
                 outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "text-[clamp(1.65rem,6.6vw,2.6rem)] md:text-[clamp(1.9rem,4vw,3.55rem)]"
-                  : "text-[clamp(2.2rem,9.1vw,3.5rem)] md:text-[clamp(2.65rem,7vw,6.25rem)]"
+                  ? "text-[clamp(1.6rem,6.4vw,2.5rem)] md:text-[clamp(1.9rem,4vw,3.55rem)]"
+                  : "text-[clamp(2.15rem,9.2vw,3.4rem)] md:text-[clamp(2.65rem,7vw,6.25rem)]"
               }`}
               style={{
                 color: "rgba(255, 254, 252, 0.98)",
