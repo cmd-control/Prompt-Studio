@@ -531,6 +531,9 @@ export function PromptStudioApp() {
     try {
       await deleteAllUserPrompts(supabase, user.id);
       if (sessionVersionRef.current !== version) return;
+      window.localStorage.removeItem(HISTORY_STORAGE_KEY);
+      setLocalPromptsToImport([]);
+      setImportDismissed(false);
       setActiveSavedId(null);
       setHistory([]);
     } catch (err) {
