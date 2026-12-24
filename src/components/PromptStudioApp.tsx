@@ -403,26 +403,25 @@ export function PromptStudioApp() {
         className="absolute inset-0 z-0 h-full w-full object-cover object-center select-none pointer-events-none"
       />
 
-      {/* Layer 2: Hero typography — wider, larger, always above both boxes */}
+      {/* Layer 2: Hero typography — wider on both laptop & mobile, interactive on mobile */}
       {activeSection === "studio" && (
         <div
-          className={`pointer-events-none select-none absolute inset-x-0 z-[2] flex justify-center px-3 sm:px-5 md:pl-20 md:pr-8 transition-all duration-300 ${
+          className={`select-none absolute inset-x-0 z-[2] flex justify-center px-3 sm:px-6 md:pl-20 md:pr-8 transition-all duration-300 ${
             outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
               ? "top-[9.5%] sm:top-[10.5%] md:top-[11%]"
-              : "top-[16%] sm:top-[22%] md:top-[25%]"
+              : "top-[16%] sm:top-[22%] md:top-[24%]"
           }`}
         >
-          <div className="relative inline-block text-center max-w-6xl w-full">
+          <div className="hero-interactive-mobile relative inline-block text-center max-w-7xl w-full pointer-events-auto md:pointer-events-none active:scale-[1.03] transition-transform duration-200">
             <span
               aria-hidden="true"
-              className={`font-display block font-bold md:font-semibold tracking-[0.02em] md:tracking-[0.015em] leading-[1.04] md:leading-[1.03] origin-center scale-x-[1.06] md:scale-x-[1.05] transition-all duration-300 blur-[9px] md:blur-[14px] ${
+              className={`font-display block font-bold md:font-semibold tracking-[0.03em] md:tracking-[0.028em] leading-[1.05] md:leading-[1.03] origin-center translate-y-2 scale-x-[1.11] md:scale-x-[1.1] transition-all duration-300 blur-[10px] md:blur-[15px] ${
                 outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "text-[clamp(1.75rem,7.2vw,2.6rem)] md:text-[clamp(1.85rem,3.9vw,3.45rem)]"
-                  : "text-[clamp(2.35rem,9.8vw,3.6rem)] md:text-[clamp(2.5rem,6.8vw,6rem)]"
+                  ? "text-[clamp(1.65rem,6.6vw,2.6rem)] md:text-[clamp(1.9rem,4vw,3.55rem)]"
+                  : "text-[clamp(2.2rem,9.1vw,3.5rem)] md:text-[clamp(2.65rem,7vw,6.25rem)]"
               }`}
               style={{
-                color: "rgba(222, 232, 250, 0.58)",
-                transform: "translateY(8px)",
+                color: "rgba(218, 232, 255, 0.62)",
               }}
             >
               Your Personal AI
@@ -432,10 +431,10 @@ export function PromptStudioApp() {
 
             <span
               aria-hidden="true"
-              className={`hidden md:block font-display absolute inset-0 font-semibold tracking-[0.015em] leading-[1.03] origin-center scale-x-[1.05] transition-all duration-300 blur-[2.6px] ${
+              className={`hidden md:block font-display absolute inset-0 font-semibold tracking-[0.028em] leading-[1.03] origin-center scale-x-[1.1] transition-all duration-300 blur-[2.6px] ${
                 outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "text-[clamp(1.85rem,3.9vw,3.45rem)]"
-                  : "text-[clamp(2.5rem,6.8vw,6rem)]"
+                  ? "text-[clamp(1.9rem,4vw,3.55rem)]"
+                  : "text-[clamp(2.65rem,7vw,6.25rem)]"
               }`}
               style={{
                 color: "rgba(255, 255, 255, 0.56)",
@@ -447,14 +446,14 @@ export function PromptStudioApp() {
             </span>
 
             <h1
-              className={`font-display absolute inset-0 font-bold md:font-semibold tracking-[0.02em] md:tracking-[0.015em] leading-[1.04] md:leading-[1.03] origin-center scale-x-[1.06] md:scale-x-[1.05] transition-all duration-300 blur-none md:blur-[0.45px] ${
+              className={`font-display absolute inset-0 font-bold md:font-semibold tracking-[0.03em] md:tracking-[0.028em] leading-[1.05] md:leading-[1.03] origin-center scale-x-[1.11] md:scale-x-[1.1] transition-all duration-300 blur-none md:blur-[0.45px] ${
                 outputVisible && (generatedPrompt.trim().length > 0 || isGenerating)
-                  ? "text-[clamp(1.75rem,7.2vw,2.6rem)] md:text-[clamp(1.85rem,3.9vw,3.45rem)]"
-                  : "text-[clamp(2.35rem,9.8vw,3.6rem)] md:text-[clamp(2.5rem,6.8vw,6rem)]"
+                  ? "text-[clamp(1.65rem,6.6vw,2.6rem)] md:text-[clamp(1.9rem,4vw,3.55rem)]"
+                  : "text-[clamp(2.2rem,9.1vw,3.5rem)] md:text-[clamp(2.65rem,7vw,6.25rem)]"
               }`}
               style={{
                 color: "rgba(255, 254, 252, 0.98)",
-                textShadow: "0 2px 20px rgba(10, 16, 28, 0.42)",
+                textShadow: "0 3px 24px rgba(10, 18, 36, 0.45)",
               }}
             >
               Your Personal AI
